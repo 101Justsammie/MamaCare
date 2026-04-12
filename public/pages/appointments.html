@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Appointments - MamaCare V2</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Custom Theme Colors -->
+  <style>
+    :root {
+      --mamacare-primary: #0d9e72;
+      --mamacare-primary-dark: #0a5c45;
+      --mamacare-secondary: #6b7280;
+      --mamacare-success: #10b981;
+      --mamacare-warning: #d97706;
+      --mamacare-danger: #dc2626;
+      --mamacare-light: #f8fafc;
+    }
+    
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--mamacare-light);
+    }
+    
+    .sidebar {
+      background-color: var(--mamacare-primary-dark);
+      min-height: 100vh;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+    
+    .sidebar-logo {
+      color: white;
+      font-weight: 700;
+      font-size: 1.25rem;
+      padding: 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .nav-item {
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+      padding: 0.75rem 1.5rem;
+      display: block;
+      border-radius: 0.5rem;
+      margin: 0.25rem 0.75rem;
+      transition: all 0.3s ease;
+    }
+    
+    .nav-item:hover, .nav-item.active {
+      background-color: rgba(255,255,255,0.15);
+      color: white;
+    }
+    
+    .user-avatar {
+      background-color: var(--mamacare-primary);
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+    
+    .btn-mamacare {
+      background-color: var(--mamacare-primary);
+      border-color: var(--mamacare-primary);
+      color: white;
+    }
+    
+    .btn-mamacare:hover {
+      background-color: var(--mamacare-primary-dark);
+      border-color: var(--mamacare-primary-dark);
+      color: white;
+    }
+    
+    .btn-outline-mamacare {
+      border-color: var(--mamacare-primary);
+      color: var(--mamacare-primary);
+    }
+    
+    .btn-outline-mamacare:hover {
+      background-color: var(--mamacare-primary);
+      border-color: var(--mamacare-primary);
+      color: white;
+    }
+    
+    .card {
+      border: none;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      border-radius: 1rem;
+    }
+    
+    .table-responsive {
+      border-radius: 0.5rem;
+    }
+    
+    .badge {
+      font-weight: 500;
+    }
+    
+    .status-pending { background-color: #fef3c7; color: #d97706; }
+    .status-confirmed { background-color: #d1fae5; color: #10b981; }
+    .status-completed { background-color: #d1fae5; color: #10b981; }
+    .status-cancelled { background-color: #fee2e2; color: #dc2626; }
+    .status-unpaid { background-color: #fef3c7; color: #d97706; }
+    .status-paid { background-color: #d1fae5; color: #10b981; }
+    
+    .alert-mamacare-success {
+      background-color: #d1fae5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+    
+    .alert-mamacare-danger {
+      background-color: #fee2e2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+    
+    .info-box {
+      background-color: #d1fae5;
+      border: 1px solid #a7f3d0;
+      border-radius: 0.5rem;
+      padding: 0.75rem 1rem;
+      color: #065f46;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar -->
+      <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+        <div class="sidebar-logo">
+          <i class="fas fa-heartbeat me-2"></i>MamaCare V2
+        </div>
+        <div class="sidebar-nav">
+          <a href="home.html" class="nav-item">
+            <i class="fas fa-home me-2"></i>Home
+          </a>
+          <a href="patient.html" class="nav-item">
+            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+          </a>
+          <a href="appointments.html" class="nav-item active">
+            <i class="fas fa-calendar-check me-2"></i>Appointments
+          </a>
+          <a href="payments.html" class="nav-item">
+            <i class="fas fa-credit-card me-2"></i>Payments
+          </a>
+          <a href="profile.html" class="nav-item">
+            <i class="fas fa-user me-2"></i>Profile
+          </a>
+          <a href="medical-records.html" class="nav-item">
+            <i class="fas fa-file-medical me-2"></i>Medical Records
+          </a>
+          <a href="#" class="nav-item" id="logoutBtn">
+            <i class="fas fa-sign-out-alt me-2"></i>Logout
+          </a>
+        </div>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+          <h1 class="h2">Appointments</h1>
+          <div class="d-flex align-items-center">
+            <div class="user-avatar me-2" id="userAvatar">P</div>
+            <span id="userName" class="text-muted">Patient</span>
+          </div>
+        </div>
+
+        <!-- Booking Form -->
+        <div class="card mb-4">
+          <div class="card-body">
+            <h5 class="card-title mb-4">
+              <i class="fas fa-calendar-plus me-2 text-primary"></i>Book Your Appointment
+            </h5>
+            <form id="appointmentForm">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="appointmentDate" class="form-label fw-semibold">Appointment Date</label>
+                  <input type="date" id="appointmentDate" name="appointmentDate" class="form-control" required>
+                  <div class="form-text">Select your preferred appointment date</div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="appointmentTime" class="form-label fw-semibold">Appointment Time</label>
+                  <select id="appointmentTime" name="appointmentTime" class="form-select" required>
+                    <option value="">Select time</option>
+                    <option value="09:00">09:00 AM</option>
+                    <option value="10:00">10:00 AM</option>
+                    <option value="11:00">11:00 AM</option>
+                    <option value="14:00">02:00 PM</option>
+                    <option value="15:00">03:00 PM</option>
+                    <option value="16:00">04:00 PM</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="mb-3">
+                <label for="appointmentType" class="form-label fw-semibold">Appointment Type</label>
+                <select id="appointmentType" name="appointmentType" class="form-select" required>
+                  <option value="">Select type</option>
+                  <option value="Maternity Admission">Maternity Admission - KES 500</option>
+                  <option value="Emergency Admission">Emergency Admission - KES 1000</option>
+                </select>
+                <div class="form-text">Emergency admission requires double the booking fee</div>
+              </div>
+              
+              <div class="mb-3">
+                <label for="phoneNumber" class="form-label fw-semibold">Phone Number</label>
+                <input type="tel" id="phoneNumber" name="phoneNumber" placeholder="2547XXXXXXXX" class="form-control" required>
+              </div>
+              
+              <div class="mb-4">
+                <label for="notes" class="form-label fw-semibold">Notes / Concerns</label>
+                <textarea id="notes" name="notes" rows="3" class="form-control" placeholder="Any special concerns or requirements..."></textarea>
+              </div>
+              
+              <div class="d-flex justify-content-between align-items-center">
+                <button type="submit" class="btn btn-mamacare" id="bookBtn">
+                  <i class="fas fa-calendar-plus me-2"></i>Book Appointment
+                </button>
+                <div class="info-box">
+                  <i class="fas fa-info-circle me-2"></i>
+                  Your appointment will be confirmed after M-Pesa payment. Maternity admission: KES 500, Emergency admission: KES 1000
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Appointments Table -->
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h5 class="card-title mb-0">
+                <i class="fas fa-list me-2 text-primary"></i>My Appointments
+              </h5>
+              <button class="btn btn-outline-mamacare btn-sm" onclick="loadAppointments()">
+                <i class="fas fa-sync-alt me-1"></i>Refresh
+              </button>
+            </div>
+            
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead class="table-light">
+                  <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="appointmentsTableBody">
+                  <tr>
+                    <td colspan="6" class="text-center py-4">Loading appointments...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Check authentication
+    function checkAuth() {
+      const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+      if (!token) {
+        window.location.href = 'login.html';
+        return false;
+      }
+      return true;
+    }
+
+    // Load user data
+    async function loadUserData() {
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch('/api/auth/me', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            const user = data.data;
+            const name = user.name || user.username || `${user.firstName} ${user.lastName}` || 'Patient';
+            
+            document.getElementById('userName').textContent = name;
+            document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+            
+            // Pre-fill phone number
+            if (user.phone) {
+              document.getElementById('phoneNumber').value = user.phone;
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Error loading user data:', error);
+      }
+    }
+
+    // Load appointments
+    async function loadAppointments() {
+      const tableBody = document.getElementById('appointmentsTableBody');
+      
+      try {
+        console.log('=== STARTING APPOINTMENTS LOAD ===');
+        
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        console.log('Token check:', token ? 'Token found' : 'No token');
+        
+        if (!token) {
+          console.error('No authentication token found');
+          tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4">Please log in to view appointments</td></tr>';
+          return;
+        }
+        
+        // Show loading state
+        tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4">Loading appointments...</td></tr>';
+        
+        console.log('Making API call to: /api/appointments/my-appointments');
+        
+        const response = await fetch('/api/appointments/my-appointments', {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        console.log('API Response - Status:', response.status);
+        console.log('API Response - Headers:', Object.fromEntries(response.headers.entries()));
+        
+        if (response.ok) {
+          const data = await response.json();
+          console.log('API Response Data:', data);
+          
+          if (data.success) {
+            console.log('Appointments loaded successfully, count:', data.data?.length || 0);
+            console.log('Appointments:', data.data);
+            updateAppointmentsTable(data.data);
+          } else {
+            console.error('API returned success=false:', data.message);
+            tableBody.innerHTML = `<tr><td colspan="6" class="text-center py-4">Error: ${data.message || 'Failed to load appointments'}</td></tr>`;
+          }
+        } else {
+          console.error('API call failed - Status:', response.status, response.statusText);
+          const errorText = await response.text();
+          console.error('Error response body:', errorText);
+          tableBody.innerHTML = `<tr><td colspan="6" class="text-center py-4">API Error (${response.status}): ${response.statusText}</td></tr>`;
+        }
+        
+        console.log('=== APPOINTMENTS LOAD COMPLETE ===');
+      } catch (error) {
+        console.error('Network/JavaScript error loading appointments:', error);
+        console.error('Error stack:', error.stack);
+        tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4">Network error. Please check your connection.</td></tr>';
+      }
+    }
+
+    // Update appointments table
+    function updateAppointmentsTable(appointments) {
+      const tableBody = document.getElementById('appointmentsTableBody');
+      console.log('Updating appointments table with:', appointments);
+      
+      if (!appointments || !Array.isArray(appointments)) {
+        console.error('Invalid appointments data:', appointments);
+        tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4">Error loading appointments data</td></tr>';
+        return;
+      }
+      
+      if (appointments.length === 0) {
+        console.log('No appointments found');
+        tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4">No appointments found</td></tr>';
+        return;
+      }
+      
+      try {
+        tableBody.innerHTML = appointments.map(appointment => {
+          console.log('Processing appointment:', appointment);
+          
+          // Validate appointment data
+          if (!appointment._id) {
+            console.warn('Appointment missing _id:', appointment);
+          }
+          
+          const appointmentDate = appointment.date ? new Date(appointment.date).toLocaleDateString() : 'N/A';
+          const appointmentTime = appointment.time || '09:00';
+          const appointmentType = appointment.type || 'Maternity Admission';
+          const appointmentStatus = appointment.status || 'pending';
+          const paymentStatus = appointment.paymentStatus || 'unpaid';
+          
+          return `
+            <tr>
+              <td>${appointmentDate}</td>
+              <td>${appointmentTime}</td>
+              <td>${appointmentType}</td>
+              <td><span class="badge status-${appointmentStatus}">${appointmentStatus}</span></td>
+              <td><span class="badge status-${paymentStatus}">${paymentStatus}</span></td>
+              <td>
+                <div class="btn-group" role="group">
+                  ${paymentStatus === 'unpaid' ? `<button class="btn btn-mamacare btn-sm" onclick="payNow('${appointment._id}')">Pay Now</button>` : ''}
+                  ${appointmentStatus === 'confirmed' ? `<button class="btn btn-outline-mamacare btn-sm" onclick="checkIn('${appointment._id}')">Check In</button>` : ''}
+                  ${appointmentStatus === 'confirmed' || appointmentStatus === 'checked-in' ? `<button class="btn btn-success btn-sm" onclick="admitPatient('${appointment._id}')">Admit</button>` : ''}
+                  ${appointmentStatus === 'admitted' ? `<button class="btn btn-danger btn-sm" onclick="dischargePatient('${appointment._id}')">Discharge</button>` : ''}
+                  ${!['completed', 'cancelled'].includes(appointmentStatus) ? `<button class="btn btn-outline-secondary btn-sm" onclick="cancelAppointment('${appointment._id}')">Cancel</button>` : ''}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+        
+        console.log('Appointments table updated successfully');
+      } catch (error) {
+        console.error('Error updating appointments table:', error);
+        tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4">Error displaying appointments</td></tr>';
+      }
+    }
+
+    // Book appointment
+    async function bookAppointment(formData) {
+      try {
+        console.log('=== STARTING APPOINTMENT BOOKING ===');
+        console.log('Form data received:', formData);
+        
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        console.log('Token check for booking:', token ? 'Token found' : 'No token');
+        
+        if (!token) {
+          console.error('No token for booking');
+          showError('Please log in to book an appointment');
+          return;
+        }
+        
+        // Backend will handle provider assignment for patient bookings
+        // Don't send providerId to avoid ObjectId error
+        
+        // Add amount based on appointment type
+        const amount = formData.type === 'Emergency Admission' ? 1000 : 500;
+        formData.amount = amount;
+        
+        console.log('Final form data for API:', formData);
+        console.log('Amount calculated:', amount);
+        
+        const response = await fetch('/api/appointments', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(formData)
+        });
+
+        console.log('Booking API Response - Status:', response.status);
+        console.log('Booking API Response - Headers:', Object.fromEntries(response.headers.entries()));
+        
+        const data = await response.json();
+        console.log('Booking API Response Data:', data);
+        
+        if (response.ok && data.success) {
+          console.log('Appointment booked successfully:', data.data);
+          showSuccess(`Appointment booked successfully! Please proceed to payment of KES ${amount}.`);
+          document.getElementById('appointmentForm').reset();
+          loadAppointments();
+          
+          // Store for payment with correct amount
+          localStorage.setItem('pending_appointment_id', data.data._id);
+          localStorage.setItem('pending_amount', amount);
+          console.log('Stored pending appointment data:', { id: data.data._id, amount });
+          
+          // Redirect to payments after 2 seconds
+          setTimeout(() => {
+            console.log('Redirecting to payments page...');
+            window.location.href = 'payments.html';
+          }, 2000);
+        } else {
+          console.error('Booking failed:', data.message);
+          showError(data.message || 'Failed to book appointment');
+        }
+        
+        console.log('=== APPOINTMENT BOOKING COMPLETE ===');
+      } catch (error) {
+        console.error('Network/JavaScript error booking appointment:', error);
+        console.error('Error stack:', error.stack);
+        showError('Error booking appointment: ' + error.message);
+      }
+    }
+
+    // Pay now
+    function payNow(appointmentId) {
+      // Validate appointmentId before proceeding
+      if (!appointmentId || appointmentId === 'undefined' || appointmentId === 'null') {
+        console.error('Invalid appointment ID:', appointmentId);
+        showError('Invalid appointment ID');
+        return;
+      }
+      
+      localStorage.setItem('pending_appointment_id', appointmentId);
+      window.location.href = 'payments.html';
+    }
+
+    // Admit patient
+    function admitPatient(appointmentId) {
+      // Validate appointmentId before proceeding
+      if (!appointmentId || appointmentId === 'undefined' || appointmentId === 'null') {
+        console.error('Invalid appointment ID:', appointmentId);
+        showError('Invalid appointment ID');
+        return;
+      }
+      
+      window.location.href = `admissions.html?appointmentId=${appointmentId}`;
+    }
+
+    // Discharge patient from appointment
+    function dischargePatient(appointmentId) {
+      // Validate appointmentId before proceeding
+      if (!appointmentId || appointmentId === 'undefined' || appointmentId === 'null') {
+        console.error('Invalid appointment ID:', appointmentId);
+        showError('Invalid appointment ID');
+        return;
+      }
+      
+      window.location.href = `discharge.html?appointmentId=${appointmentId}`;
+    }
+
+    // Check in
+    async function checkIn(appointmentId) {
+      // Validate appointmentId before making API call
+      if (!appointmentId || appointmentId === 'undefined' || appointmentId === 'null') {
+        console.error('Invalid appointment ID:', appointmentId);
+        showError('Invalid appointment ID');
+        return;
+      }
+      
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch(`/api/appointments/${appointmentId}/checkin`, {
+          method: 'PATCH',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok && data.success) {
+          showSuccess('Checked in successfully!');
+          loadAppointments();
+        } else {
+          showError('Check-in failed: ' + (data.message || 'Unknown error'));
+        }
+      } catch (error) {
+        console.error('Check-in error:', error);
+        showError('Check-in failed. Please try again.');
+      }
+    }
+
+    // Admit patient from appointment
+    function admitPatient(appointmentId) {
+      window.location.href = `admissions.html?appointmentId=${appointmentId}`;
+    }
+
+    // Discharge patient from appointment
+    function dischargePatient(appointmentId) {
+      window.location.href = `discharge.html?appointmentId=${appointmentId}`;
+    }
+
+    // Cancel appointment
+    async function cancelAppointment(appointmentId) {
+      // Validate appointmentId before proceeding
+      if (!appointmentId || appointmentId === 'undefined' || appointmentId === 'null') {
+        console.error('Invalid appointment ID:', appointmentId);
+        showError('Invalid appointment ID');
+        return;
+      }
+      
+      if (!confirm('Are you sure you want to cancel this appointment?')) {
+        return;
+      }
+      
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch(`/api/appointments/${appointmentId}/cancel`, {
+          method: 'PATCH',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok && data.success) {
+          showSuccess('Appointment cancelled successfully!');
+          loadAppointments();
+        } else {
+          showError('Cancellation failed: ' + (data.message || 'Unknown error'));
+        }
+      } catch (error) {
+        console.error('Cancellation error:', error);
+        showError('Cancellation failed. Please try again.');
+      }
+    }
+
+    // Show success message
+    function showSuccess(message) {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = 'alert alert-mamacare-success alert-dismissible fade show';
+      alertDiv.innerHTML = `<i class="fas fa-check-circle me-2"></i>${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+      document.querySelector('main').insertBefore(alertDiv, document.querySelector('main').firstChild);
+      
+      setTimeout(() => {
+        if (alertDiv.parentNode) {
+          alertDiv.remove();
+        }
+      }, 5000);
+    }
+
+    // Show error message
+    function showError(message) {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = 'alert alert-mamacare-danger alert-dismissible fade show';
+      alertDiv.innerHTML = `<i class="fas fa-exclamation-triangle me-2"></i>${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+      document.querySelector('main').insertBefore(alertDiv, document.querySelector('main').firstChild);
+      
+      setTimeout(() => {
+        if (alertDiv.parentNode) {
+          alertDiv.remove();
+        }
+      }, 5000);
+    }
+
+    // Form submission
+    document.getElementById('appointmentForm').addEventListener('submit', async (e) => {
+      console.log('=== FORM SUBMISSION STARTED ===');
+      e.preventDefault();
+      
+      const formData = {
+        date: document.getElementById('appointmentDate').value,
+        time: document.getElementById('appointmentTime').value,
+        type: document.getElementById('appointmentType').value,
+        notes: document.getElementById('notes').value,
+        phoneNumber: document.getElementById('phoneNumber').value
+      };
+      
+      console.log('Form submission data:', formData);
+      
+      // Validate all required fields
+      if (!formData.date || !formData.time || !formData.type || !formData.phoneNumber) {
+        console.error('Validation failed - missing fields:', {
+          date: !!formData.date,
+          time: !!formData.time,
+          type: !!formData.type,
+          phone: !!formData.phoneNumber
+        });
+        showError('Please fill in all required fields: Date, Time, Type, and Phone Number.');
+        return;
+      }
+      
+      console.log('Form validation passed');
+      
+      // Show fee information based on appointment type
+      const bookingFee = formData.type === 'Emergency Admission' ? 1000 : 500;
+      const feeMessage = formData.type === 'Emergency Admission' 
+        ? 'Emergency admission requires KES 1000 booking fee.' 
+        : 'Maternity admission requires KES 500 booking fee.';
+      
+      console.log('Fee calculated:', bookingFee);
+      
+      if (!confirm(`${feeMessage} Proceed with booking?`)) {
+        console.log('User cancelled booking');
+        return;
+      }
+      
+      console.log('User confirmed booking');
+      
+      // Validate date is in the future
+      const selectedDate = new Date(formData.date);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      if (selectedDate <= today) {
+        console.error('Date validation failed - selected date:', selectedDate, 'today:', today);
+        showError('Please select a future date for your appointment.');
+        return;
+      }
+      
+      console.log('Date validation passed');
+      
+      // Disable button and show loading
+      const submitBtn = document.getElementById('bookBtn');
+      console.log('Disabling button and showing loading');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Booking...';
+      
+      try {
+        await bookAppointment(formData);
+        console.log('Booking completed successfully');
+      } catch (error) {
+        console.error('Booking failed in form submission:', error);
+      } finally {
+        // Re-enable button
+        console.log('Re-enabling button');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-calendar-plus"></i> Book Appointment';
+      }
+      
+      console.log('=== FORM SUBMISSION COMPLETE ===');
+    });
+
+    // Logout functionality
+    document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        if (token) {
+          await fetch('/api/auth/logout', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+        }
+      } catch (error) {
+        console.error('Logout error:', error);
+      }
+      
+      localStorage.removeItem('mamacare_token');
+      localStorage.removeItem('token');
+      window.location.href = '../index.html';
+    });
+
+    // Initialize
+    window.addEventListener('load', () => {
+      if (checkAuth()) {
+        loadUserData();
+        loadAppointments();
+      }
+    });
+  </script>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admissions - MamaCare V2</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Custom Theme Colors -->
+  <style>
+    :root {
+      --mamacare-primary: #0d9e72;
+      --mamacare-primary-dark: #0a5c45;
+      --mamacare-secondary: #6b7280;
+      --mamacare-success: #10b981;
+      --mamacare-warning: #d97706;
+      --mamacare-danger: #dc2626;
+      --mamacare-light: #f8fafc;
+    }
+    
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--mamacare-light);
+    }
+    
+    .sidebar {
+      background-color: var(--mamacare-primary-dark);
+      min-height: 100vh;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+    
+    .sidebar-logo {
+      color: white;
+      font-weight: 700;
+      font-size: 1.25rem;
+      padding: 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .nav-item {
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+      padding: 0.75rem 1.5rem;
+      display: block;
+      border-radius: 0.5rem;
+      margin: 0.25rem 0.75rem;
+      transition: all 0.3s ease;
+    }
+    
+    .nav-item:hover, .nav-item.active {
+      background-color: rgba(255,255,255,0.15);
+      color: white;
+    }
+    
+    .user-avatar {
+      background-color: var(--mamacare-primary);
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+    
+    .btn-mamacare {
+      background-color: var(--mamacare-primary);
+      border-color: var(--mamacare-primary);
+      color: white;
+    }
+    
+    .btn-mamacare:hover {
+      background-color: var(--mamacare-primary-dark);
+      border-color: var(--mamacare-primary-dark);
+      color: white;
+    }
+    
+    .btn-outline-mamacare {
+      border-color: var(--mamacare-primary);
+      color: var(--mamacare-primary);
+    }
+    
+    .btn-outline-mamacare:hover {
+      background-color: var(--mamacare-primary);
+      border-color: var(--mamacare-primary);
+      color: white;
+    }
+    
+    .card {
+      border: none;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      border-radius: 1rem;
+    }
+    
+    .stat-card {
+      transition: transform 0.2s ease;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-2px);
+    }
+    
+    .stat-icon {
+      background-color: var(--mamacare-primary);
+      color: white;
+      width: 48px;
+      height: 48px;
+      border-radius: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+    
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--mamacare-primary);
+    }
+    
+    .badge {
+      font-weight: 500;
+    }
+    
+    .status-pending {
+      background-color: #fef3c7;
+      color: #d97706;
+    }
+    
+    .status-admitted {
+      background-color: #d1fae5;
+      color: #10b981;
+    }
+    
+    .status-discharged {
+      background-color: #fee2e2;
+      color: #dc2626;
+    }
+    
+    .action-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 0.75rem;
+      text-decoration: none;
+      color: #374151;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    
+    .action-btn:hover {
+      background: var(--mamacare-light);
+      border-color: var(--mamacare-primary);
+      color: var(--mamacare-primary);
+      transform: translateY(-1px);
+    }
+    
+    .read-only-view {
+      background-color: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 0.5rem;
+      padding: 1rem;
+    }
+    
+    .provider-controls {
+      background-color: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar -->
+      <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+        <div class="sidebar-logo">
+          <i class="fas fa-heartbeat me-2"></i>MamaCare V2
+        </div>
+        <div class="sidebar-nav">
+          <a href="home.html" class="nav-item">
+            <i class="fas fa-home me-2"></i>Home
+          </a>
+          <a href="patient.html" class="nav-item" id="patientNav" style="display: none;">
+            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+          </a>
+          <a href="appointments.html" class="nav-item" id="appointmentsNav" style="display: none;">
+            <i class="fas fa-calendar-check me-2"></i>Appointments
+          </a>
+          <a href="admissions.html" class="nav-item active">
+            <i class="fas fa-hospital me-2"></i>Admissions
+          </a>
+          <a href="discharge.html" class="nav-item" id="dischargeNav" style="display: none;">
+            <i class="fas fa-door-open me-2"></i>Discharge
+          </a>
+          <a href="profile.html" class="nav-item">
+            <i class="fas fa-user me-2"></i>Profile
+          </a>
+          <a href="#" class="nav-item" id="logoutBtn">
+            <i class="fas fa-sign-out-alt me-2"></i>Logout
+          </a>
+        </div>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+          <h1 class="h2">Admissions</h1>
+          <div class="d-flex align-items-center">
+            <div class="user-avatar me-2" id="userAvatar">U</div>
+            <span id="userName" class="text-muted">User</span>
+          </div>
+        </div>
+
+        <!-- Role-based Content -->
+        <div id="patientView" style="display: none;">
+          <!-- Patient Read-Only View -->
+          <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+              <h5 class="mb-0"><i class="fas fa-hospital me-2"></i>My Admissions</h5>
+            </div>
+            <div class="card-body">
+              <div class="read-only-view">
+                <h6 class="text-muted mb-3">Your Admission Information</h6>
+                <div id="patientAdmissions">
+                  <div class="text-center py-4">
+                    <i class="fas fa-spinner fa-spin me-2"></i>Loading your admissions...
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="providerView" style="display: none;">
+          <!-- Provider/Admin Management View -->
+          <div class="row mb-4">
+            <!-- Stats Cards -->
+            <div class="col-lg-3 col-md-6 mb-3">
+              <div class="card stat-card h-100">
+                <div class="card-body">
+                  <div class="d-flex align-items-center">
+                    <div class="stat-icon me-3">
+                      <i class="fas fa-users"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                      <div class="stat-number" id="pendingAdmissions">0</div>
+                      <div class="text-muted small">Pending Admissions</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+              <div class="card stat-card h-100">
+                <div class="card-body">
+                  <div class="d-flex align-items-center">
+                    <div class="stat-icon me-3">
+                      <i class="fas fa-bed"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                      <div class="stat-number" id="admittedPatients">0</div>
+                      <div class="text-muted small">Admitted Patients</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+              <div class="card stat-card h-100">
+                <div class="card-body">
+                  <div class="d-flex align-items-center">
+                    <div class="stat-icon me-3">
+                      <i class="fas fa-door-open"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                      <div class="stat-number" id="dischargedPatients">0</div>
+                      <div class="text-muted small">Discharged Patients</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+              <div class="card stat-card h-100">
+                <div class="card-body">
+                  <div class="d-flex align-items-center">
+                    <div class="stat-icon me-3">
+                      <i class="fas fa-hospital"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                      <div class="stat-number" id="totalBeds">0</div>
+                      <div class="text-muted small">Occupied Beds</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admission Management -->
+          <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+              <h5 class="mb-0"><i class="fas fa-hospital me-2"></i>Admission Management</h5>
+            </div>
+            <div class="card-body">
+              <!-- Search and Actions -->
+              <div class="provider-controls mb-4">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label for="patientSearch" class="form-label fw-semibold">Search Patient</label>
+                    <div class="input-group">
+                      <input type="text" class="form-control" id="patientSearch" placeholder="Enter patient name or ID...">
+                      <button class="btn btn-outline-mamacare" type="button" id="searchBtn">
+                        <i class="fas fa-search"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="statusFilter" class="form-label fw-semibold">Filter Status</label>
+                    <select class="form-select" id="statusFilter">
+                      <option value="">All Status</option>
+                      <option value="PENDING_ADMISSION">Pending Admission</option>
+                      <option value="ADMITTED">Admitted</option>
+                      <option value="DISCHARGED">Discharged</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-12">
+                    <button class="btn btn-mamacare" id="newAdmissionBtn">
+                      <i class="fas fa-plus me-2"></i>New Admission
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Admissions Table -->
+              <div class="table-responsive">
+                <table class="table table-hover">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Admission #</th>
+                      <th>Patient</th>
+                      <th>Admission Date</th>
+                      <th>Ward/Bed</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admissionsTableBody">
+                    <tr>
+                      <td colspan="6" class="text-center py-4">
+                        <i class="fas fa-spinner fa-spin me-2"></i>Loading admissions...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    // Check authentication and role-based access
+    async function checkAuth() {
+      const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+      if (!token) {
+        window.location.href = 'login.html';
+        return false;
+      }
+      
+      // Check user role and show appropriate view
+      try {
+        const response = await fetch('/api/auth/me', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            const user = data.data;
+            const name = user.name || user.username || `${user.firstName} ${user.lastName}` || 'User';
+            
+            document.getElementById('userName').textContent = name;
+            document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+            
+            // Role-based view control
+            if (user.role === 'patient') {
+              // Show patient read-only view
+              document.getElementById('patientView').style.display = 'block';
+              document.getElementById('providerView').style.display = 'none';
+              loadPatientAdmissions();
+            } else if (['provider', 'admin'].includes(user.role)) {
+              // Show provider/admin management view
+              document.getElementById('patientView').style.display = 'none';
+              document.getElementById('providerView').style.display = 'block';
+              loadAdmissionManagement();
+              
+              // Show provider-specific navigation
+              document.getElementById('patientNav').style.display = 'block';
+              document.getElementById('appointmentsNav').style.display = 'block';
+              document.getElementById('dischargeNav').style.display = 'block';
+            } else {
+              alert('Access denied. Invalid role.');
+              window.location.href = 'home.html';
+              return false;
+            }
+            return true;
+          }
+        }
+      } catch (error) {
+        console.error('Error checking user role:', error);
+      }
+      
+      return true;
+    }
+
+    // Load patient admissions (read-only)
+    async function loadPatientAdmissions() {
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch('/api/admissions/patient', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            displayPatientAdmissions(data.data);
+          }
+        } else {
+          document.getElementById('patientAdmissions').innerHTML = 
+            '<div class="text-center text-danger">Failed to load admissions</div>';
+        }
+      } catch (error) {
+        console.error('Error loading patient admissions:', error);
+        document.getElementById('patientAdmissions').innerHTML = 
+          '<div class="text-center text-danger">Error loading admissions</div>';
+      }
+    }
+
+    // Display patient admissions in read-only format
+    function displayPatientAdmissions(admissions) {
+      const container = document.getElementById('patientAdmissions');
+      
+      if (admissions.length === 0) {
+        container.innerHTML = '<div class="text-center text-muted">No admissions found</div>';
+        return;
+      }
+      
+      container.innerHTML = admissions.map(admission => `
+        <div class="mb-4 p-3 border rounded">
+          <div class="row">
+            <div class="col-md-6">
+              <strong>Admission #:</strong> ${admission.admissionNumber}
+            </div>
+            <div class="col-md-6 text-end">
+              <strong>Status:</strong> <span class="badge status-${admission.status.toLowerCase()}">${admission.status}</span>
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col-md-6">
+              <strong>Admission Date:</strong> ${new Date(admission.admissionDate).toLocaleDateString()}
+            </div>
+            <div class="col-md-6">
+              <strong>Ward/Bed:</strong> ${admission.ward} / ${admission.bedNumber}
+            </div>
+          </div>
+          <div class="row mt-2">
+            <div class="col-12">
+              <strong>Admission Type:</strong> ${admission.admissionType}
+            </div>
+          </div>
+          ${admission.diagnosis ? `
+            <div class="row mt-2">
+              <div class="col-12">
+                <strong>Primary Diagnosis:</strong> ${admission.diagnosis.primary}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    // Load admission management for providers
+    async function loadAdmissionManagement() {
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch('/api/admissions', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            updateAdmissionsStats(data.stats);
+            displayAdmissionsTable(data.data);
+          }
+        } else {
+          document.getElementById('admissionsTableBody').innerHTML = 
+            '<tr><td colspan="6" class="text-center text-danger">Failed to load admissions</td></tr>';
+        }
+      } catch (error) {
+        console.error('Error loading admissions:', error);
+        document.getElementById('admissionsTableBody').innerHTML = 
+          '<tr><td colspan="6" class="text-center text-danger">Error loading admissions</td></tr>';
+      }
+    }
+
+    // Update admissions statistics
+    function updateAdmissionsStats(stats) {
+      document.getElementById('pendingAdmissions').textContent = stats?.pending || 0;
+      document.getElementById('admittedPatients').textContent = stats?.admitted || 0;
+      document.getElementById('dischargedPatients').textContent = stats?.discharged || 0;
+      document.getElementById('totalBeds').textContent = stats?.occupiedBeds || 0;
+    }
+
+    // Display admissions table for providers
+    function displayAdmissionsTable(admissions) {
+      const tableBody = document.getElementById('admissionsTableBody');
+      
+      if (admissions.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4">No admissions found</td></tr>';
+        return;
+      }
+      
+      tableBody.innerHTML = admissions.map(admission => `
+        <tr>
+          <td>${admission.admissionNumber}</td>
+          <td>${admission.patientId?.firstName || 'N/A'} ${admission.patientId?.lastName || ''}</td>
+          <td>${new Date(admission.admissionDate).toLocaleDateString()}</td>
+          <td>${admission.ward} / ${admission.bedNumber}</td>
+          <td><span class="badge status-${admission.status.toLowerCase()}">${admission.status}</span></td>
+          <td>
+            <div class="btn-group" role="group">
+              <button class="btn btn-sm btn-outline-primary" onclick="viewAdmission('${admission._id}')">
+                <i class="fas fa-eye"></i> View
+              </button>
+              ${admission.status === 'PENDING_ADMISSION' ? `
+                <button class="btn btn-sm btn-success" onclick="confirmAdmission('${admission._id}')">
+                  <i class="fas fa-check"></i> Confirm
+                </button>
+              ` : ''}
+              ${admission.status === 'ADMITTED' ? `
+                <button class="btn btn-sm btn-warning" onclick="dischargePatient('${admission._id}')">
+                  <i class="fas fa-door-open"></i> Discharge
+                </button>
+              ` : ''}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Search patients
+    async function searchPatients() {
+      const searchTerm = document.getElementById('patientSearch').value;
+      if (!searchTerm || searchTerm.length < 2) {
+        return;
+      }
+
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch(`/api/users/search?q=${encodeURIComponent(searchTerm)}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            // Display search results in a modal or inline
+            console.log('Search results:', data.data);
+          }
+        }
+      } catch (error) {
+        console.error('Error searching patients:', error);
+      }
+    }
+
+    // Confirm admission
+    async function confirmAdmission(admissionId) {
+      if (!confirm('Are you sure you want to confirm this admission?')) {
+        return;
+      }
+
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch(`/api/admissions/${admissionId}/confirm`, {
+          method: 'PATCH',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        const data = await response.json();
+        if (response.ok && data.success) {
+          alert('Admission confirmed successfully!');
+          loadAdmissionManagement();
+        } else {
+          alert('Failed to confirm admission: ' + (data.message || 'Unknown error'));
+        }
+      } catch (error) {
+        console.error('Error confirming admission:', error);
+        alert('Error confirming admission');
+      }
+    }
+
+    // Discharge patient (redirect to discharge page)
+    function dischargePatient(admissionId) {
+      window.location.href = `discharge.html?admissionId=${admissionId}`;
+    }
+
+    // View admission details
+    function viewAdmission(admissionId) {
+      // Implement view modal or navigate to details page
+      console.log('View admission:', admissionId);
+    }
+
+    // New admission (redirect to admission form)
+    function newAdmission() {
+      window.location.href = 'admissions.html?action=new';
+    }
+
+    // Logout functionality
+    document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        if (token) {
+          await fetch('/api/auth/logout', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+        }
+      } catch (error) {
+        console.error('Logout error:', error);
+      }
+      
+      localStorage.removeItem('mamacare_token');
+      localStorage.removeItem('token');
+      window.location.href = '../index.html';
+    });
+
+    // Event listeners
+    document.getElementById('searchBtn').addEventListener('click', searchPatients);
+    document.getElementById('newAdmissionBtn').addEventListener('click', newAdmission);
+    document.getElementById('patientSearch').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        searchPatients();
+      }
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      if (checkAuth()) {
+        // Page is ready for role-based content
+      }
+    });
+  </script>
+</body>
+</html>

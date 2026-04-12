@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home - MamaCare V2</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Custom Theme Colors -->
+  <style>
+    :root {
+      --mamacare-primary: #0d9e72;
+      --mamacare-primary-dark: #0a5c45;
+      --mamacare-secondary: #6b7280;
+      --mamacare-success: #10b981;
+      --mamacare-warning: #d97706;
+      --mamacare-danger: #dc2626;
+      --mamacare-light: #f8fafc;
+    }
+    
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--mamacare-light);
+    }
+    
+    .sidebar {
+      background-color: var(--mamacare-primary-dark);
+      min-height: 100vh;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+    
+    .sidebar-logo {
+      color: white;
+      font-weight: 700;
+      font-size: 1.25rem;
+      padding: 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .nav-item {
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+      padding: 0.75rem 1.5rem;
+      display: block;
+      border-radius: 0.5rem;
+      margin: 0.25rem 0.75rem;
+      transition: all 0.3s ease;
+    }
+    
+    .nav-item:hover, .nav-item.active {
+      background-color: rgba(255,255,255,0.15);
+      color: white;
+    }
+    
+    .user-avatar {
+      background-color: var(--mamacare-primary);
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+    
+    .btn-mamacare {
+      background-color: var(--mamacare-primary);
+      border-color: var(--mamacare-primary);
+      color: white;
+    }
+    
+    .btn-mamacare:hover {
+      background-color: var(--mamacare-primary-dark);
+      border-color: var(--mamacare-primary-dark);
+      color: white;
+    }
+    
+    .btn-outline-mamacare {
+      border-color: var(--mamacare-primary);
+      color: var(--mamacare-primary);
+    }
+    
+    .btn-outline-mamacare:hover {
+      background-color: var(--mamacare-primary);
+      border-color: var(--mamacare-primary);
+      color: white;
+    }
+    
+    .card {
+      border: none;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      border-radius: 1rem;
+    }
+    
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--mamacare-primary) 0%, var(--mamacare-primary-dark) 100%);
+      color: white;
+      padding: 2rem;
+      border-radius: 1rem;
+      margin-bottom: 2rem;
+    }
+    
+    .journey-step {
+      text-align: center;
+      position: relative;
+    }
+    
+    .journey-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 25px;
+      left: 50%;
+      width: 100%;
+      height: 2px;
+      background: #e5e7eb;
+      z-index: 1;
+    }
+    
+    .journey-step.completed:not(:last-child)::after {
+      background: var(--mamacare-primary);
+    }
+    
+    .step-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      color: #6b7280;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 0.5rem;
+      position: relative;
+      z-index: 2;
+      font-size: 1.25rem;
+    }
+    
+    .journey-step.completed .step-circle {
+      background: var(--mamacare-primary);
+      color: white;
+    }
+    
+    .step-label {
+      font-size: 0.875rem;
+      color: #6b7280;
+      font-weight: 500;
+    }
+    
+    .journey-step.completed .step-label {
+      color: var(--mamacare-primary);
+      font-weight: 600;
+    }
+    
+    .action-card {
+      transition: transform 0.2s ease;
+      height: 100%;
+    }
+    
+    .action-card:hover {
+      transform: translateY(-2px);
+    }
+    
+    .icon-box {
+      width: 60px;
+      height: 60px;
+      background: var(--mamacare-primary);
+      color: white;
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    
+    .badge {
+      font-weight: 500;
+    }
+    
+    .status-active {
+      background-color: #d1fae5;
+      color: #10b981;
+    }
+    
+    .status-completed {
+      background-color: #d1fae5;
+      color: #10b981;
+    }
+    
+    .status-pending {
+      background-color: #fef3c7;
+      color: #d97706;
+    }
+    
+    .status-confirmed {
+      background-color: #d1fae5;
+      color: #10b981;
+    }
+    
+    .status-cancelled {
+      background-color: #fee2e2;
+      color: #dc2626;
+    }
+    
+    .status-unpaid {
+      background-color: #fef3c7;
+      color: #d97706;
+    }
+    
+    .status-paid {
+      background-color: #d1fae5;
+      color: #10b981;
+    }
+    
+    .alert-mamacare-success {
+      background-color: #d1fae5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+    
+    .alert-mamacare-danger {
+      background-color: #fee2e2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+  </style>
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar -->
+      <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+        <div class="sidebar-logo">
+          <i class="fas fa-heartbeat me-2"></i>MamaCare V2
+        </div>
+        <div class="sidebar-nav">
+          <a href="home.html" class="nav-item active">
+            <i class="fas fa-home me-2"></i>Home
+          </a>
+          <a href="patient.html" class="nav-item">
+            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+          </a>
+          <a href="appointments.html" class="nav-item">
+            <i class="fas fa-calendar-check me-2"></i>Appointments
+          </a>
+          <a href="payments.html" class="nav-item">
+            <i class="fas fa-credit-card me-2"></i>Payments
+          </a>
+          <a href="profile.html" class="nav-item">
+            <i class="fas fa-user me-2"></i>Profile
+          </a>
+          <a href="medical-records.html" class="nav-item">
+            <i class="fas fa-file-medical me-2"></i>Medical Records
+          </a>
+          <a href="#" class="nav-item" id="logoutBtn">
+            <i class="fas fa-sign-out-alt me-2"></i>Logout
+          </a>
+        </div>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+          <h1 class="h2">Home</h1>
+          <div class="d-flex align-items-center">
+            <div class="user-avatar me-2" id="userAvatar">P</div>
+            <span id="userName" class="text-muted">Patient</span>
+          </div>
+        </div>
+
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+          <div>
+            <h2 class="mb-3">Welcome back, <span id="welcomeName">Samwel</span>! <i class="fas fa-heart"></i></h2>
+            <p class="mb-0">Your care journey at Umoja Hospital. We're here to support you through every step of your maternity journey.</p>
+          </div>
+        </div>
+
+        <!-- Care Journey -->
+        <div class="card mb-4">
+          <div class="card-body">
+            <h5 class="card-title mb-4">
+              <i class="fas fa-route me-2 text-primary"></i>Your Care Journey
+            </h5>
+            <div class="row text-center">
+              <div class="col">
+                <div class="journey-step completed">
+                  <div class="step-circle">
+                    <i class="fas fa-check"></i>
+                  </div>
+                  <div class="step-label">Registered</div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="journey-step">
+                  <div class="step-circle">
+                    <i class="fas fa-calendar"></i>
+                  </div>
+                  <div class="step-label">Appointment Booked</div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="journey-step">
+                  <div class="step-circle">
+                    <i class="fas fa-credit-card"></i>
+                  </div>
+                  <div class="step-label">Payment Confirmed</div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="journey-step">
+                  <div class="step-circle">
+                    <i class="fas fa-hospital"></i>
+                  </div>
+                  <div class="step-label">Admitted</div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="journey-step">
+                  <div class="step-circle">
+                    <i class="fas fa-home"></i>
+                  </div>
+                  <div class="step-label">Discharged</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Cards -->
+        <div class="row mb-4">
+          <div class="col-md-6 mb-3">
+            <div class="card action-card h-100">
+              <div class="card-body text-center">
+                <div class="icon-box mx-auto mb-3">
+                  <i class="fas fa-calendar-plus"></i>
+                </div>
+                <h5 class="card-title">Book Your Appointment</h5>
+                <p class="text-muted">Schedule your maternity admission date</p>
+                <button class="btn btn-mamacare" onclick="window.location.href='appointments.html'">
+                  Book Now <i class="fas fa-arrow-right ms-2"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-6 mb-3">
+            <div class="card action-card h-100">
+              <div class="card-body text-center">
+                <div class="icon-box mx-auto mb-3">
+                  <i class="fas fa-credit-card"></i>
+                </div>
+                <h5 class="card-title">Make Payment</h5>
+                <p class="text-muted">Complete your appointment booking payment</p>
+                <button class="btn btn-mamacare" onclick="window.location.href='payments.html'">
+                  Pay Now <i class="fas fa-arrow-right ms-2"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h5 class="card-title mb-0">
+                <i class="fas fa-history me-2 text-primary"></i>Recent Activity
+              </h5>
+              <button class="btn btn-outline-mamacare btn-sm" onclick="loadRecentActivity()">
+                <i class="fas fa-sync-alt me-1"></i>Refresh
+              </button>
+            </div>
+            
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead class="table-light">
+                  <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                  </tr>
+                </thead>
+                <tbody id="recentActivityTableBody">
+                  <tr>
+                    <td colspan="4" class="text-center py-4">Loading recent activity...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Check authentication
+    function checkAuth() {
+      const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+      if (!token) {
+        window.location.href = 'login.html';
+        return false;
+      }
+      return true;
+    }
+
+    // Load user data
+    async function loadUserData() {
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch('/api/auth/me', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            const user = data.data;
+            const name = user.name || user.username || `${user.firstName} ${user.lastName}` || 'Patient';
+            const role = user.role || 'patient';
+            
+            document.getElementById('userName').textContent = name;
+            document.getElementById('welcomeName').textContent = user.firstName || name.split(' ')[0] || 'Patient';
+            document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+            
+            // Update journey progress based on user status
+            updateJourneyProgress(user);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading user data:', error);
+      }
+    }
+
+    // Update journey progress
+    function updateJourneyProgress(user) {
+      // Mark first step as completed
+      document.querySelector('.journey-step').classList.add('completed');
+    }
+
+    // Logout functionality
+    document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        if (token) {
+          await fetch('/api/auth/logout', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+        }
+      } catch (error) {
+        console.error('Logout error:', error);
+      }
+      
+      localStorage.removeItem('mamacare_token');
+      localStorage.removeItem('token');
+      window.location.href = '../index.html';
+    });
+
+    // Initialize
+    window.addEventListener('load', () => {
+      if (checkAuth()) {
+        loadUserData();
+      }
+    });
+  </script>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

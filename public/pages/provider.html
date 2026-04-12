@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Provider Dashboard - MamaCare V2</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Custom Theme Colors -->
+  <style>
+    :root {
+      --mamacare-primary: #0d9e72;
+      --mamacare-primary-dark: #0a5c45;
+      --mamacare-secondary: #6b7280;
+      --mamacare-success: #10b981;
+      --mamacare-warning: #d97706;
+      --mamacare-danger: #dc2626;
+      --mamacare-light: #f8fafc;
+    }
+    
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--mamacare-light);
+    }
+    
+    .sidebar {
+      background-color: var(--mamacare-primary-dark);
+      min-height: 100vh;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+    
+    .sidebar-logo {
+      color: white;
+      font-weight: 700;
+      font-size: 1.25rem;
+      padding: 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .nav-item {
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+      padding: 0.75rem 1.5rem;
+      display: block;
+      border-radius: 0.5rem;
+      margin: 0.25rem 0.75rem;
+      transition: all 0.3s ease;
+    }
+    
+    .nav-item:hover, .nav-item.active {
+      background-color: rgba(255,255,255,0.15);
+      color: white;
+    }
+    
+    .user-avatar {
+      background-color: var(--mamacare-primary);
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+    
+    .btn-mamacare {
+      background-color: var(--mamacare-primary);
+      border-color: var(--mamacare-primary);
+      color: white;
+    }
+    
+    .btn-mamacare:hover {
+      background-color: var(--mamacare-primary-dark);
+      border-color: var(--mamacare-primary-dark);
+      color: white;
+    }
+    
+    .btn-outline-mamacare {
+      border-color: var(--mamacare-primary);
+      color: var(--mamacare-primary);
+    }
+    
+    .btn-outline-mamacare:hover {
+      background-color: var(--mamacare-primary);
+      border-color: var(--mamacare-primary);
+      color: white;
+    }
+    
+    .card {
+      border: none;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      border-radius: 1rem;
+    }
+    
+    .stat-card {
+      transition: transform 0.2s ease;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-2px);
+    }
+    
+    .stat-icon {
+      background-color: var(--mamacare-primary);
+      color: white;
+      width: 48px;
+      height: 48px;
+      border-radius: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+    
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--mamacare-primary);
+    }
+    
+    .action-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 0.75rem;
+      text-decoration: none;
+      color: #374151;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    
+    .action-btn:hover {
+      background: var(--mamacare-light);
+      border-color: var(--mamacare-primary);
+      color: var(--mamacare-primary);
+      transform: translateY(-1px);
+    }
+    
+    .badge {
+      font-weight: 500;
+    }
+    
+    .status-active {
+      background-color: #d1fae5;
+      color: #10b981;
+    }
+    
+    .status-completed {
+      background-color: #d1fae5;
+      color: #10b981;
+    }
+    
+    .status-pending {
+      background-color: #fef3c7;
+      color: #d97706;
+    }
+    
+    .status-confirmed {
+      background-color: #d1fae5;
+      color: #10b981;
+    }
+    
+    .status-cancelled {
+      background-color: #fee2e2;
+      color: #dc2626;
+    }
+    
+    .status-unpaid {
+      background-color: #fef3c7;
+      color: #d97706;
+    }
+    
+    .status-paid {
+      background-color: #d1fae5;
+      color: #10b981;
+    }
+    
+    .alert-mamacare-success {
+      background-color: #d1fae5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+    
+    .alert-mamacare-danger {
+      background-color: #fee2e2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+  </style>
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar -->
+      <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+        <div class="sidebar-logo">
+          <i class="fas fa-heartbeat me-2"></i>MamaCare V2
+        </div>
+        <div class="sidebar-nav">
+          <a href="home.html" class="nav-item">
+            <i class="fas fa-home me-2"></i>Home
+          </a>
+          <a href="provider.html" class="nav-item active">
+            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+          </a>
+          <a href="appointments.html" class="nav-item">
+            <i class="fas fa-calendar-check me-2"></i>Appointments
+          </a>
+          <a href="admissions.html" class="nav-item">
+            <i class="fas fa-hospital me-2"></i>Admissions
+          </a>
+          <a href="discharge.html" class="nav-item">
+            <i class="fas fa-door-open me-2"></i>Discharge
+          </a>
+          <a href="profile.html" class="nav-item">
+            <i class="fas fa-user me-2"></i>Profile
+          </a>
+          <a href="#" class="nav-item" id="logoutBtn">
+            <i class="fas fa-sign-out-alt me-2"></i>Logout
+          </a>
+        </div>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+          <h1 class="h2">Provider Dashboard</h1>
+          <div class="d-flex align-items-center">
+            <div class="user-avatar me-2" id="userAvatar">P</div>
+            <span id="userName" class="text-muted">Provider</span>
+          </div>
+        </div>
+
+        <!-- Dashboard Stats -->
+        <div class="row mb-4">
+          <div class="col-lg-6 mb-3">
+            <div class="card stat-card h-100">
+              <div class="card-body">
+                <h5 class="card-title mb-4">
+                  <i class="fas fa-chart-line me-2 text-primary"></i>Today's Overview
+                </h5>
+                <div class="row g-3">
+                  <div class="col-12">
+                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                      <div class="stat-icon me-3">
+                        <i class="fas fa-users"></i>
+                      </div>
+                      <div class="flex-grow-1">
+                        <div class="stat-number" id="patientsToday">0</div>
+                        <div class="text-muted small">Patients Today</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                      <div class="stat-icon me-3">
+                        <i class="fas fa-calendar-check"></i>
+                      </div>
+                      <div class="flex-grow-1">
+                        <div class="stat-number" id="appointmentsToday">0</div>
+                        <div class="text-muted small">Appointments Scheduled</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                      <div class="stat-icon me-3">
+                        <i class="fas fa-hospital"></i>
+                      </div>
+                      <div class="flex-grow-1">
+                        <div class="stat-number" id="activeAdmissions">0</div>
+                        <div class="text-muted small">Active Admissions</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="d-flex align-items-center p-3 bg-warning rounded">
+                      <div class="stat-icon me-3">
+                        <i class="fas fa-user-plus"></i>
+                      </div>
+                      <div class="flex-grow-1">
+                        <div class="stat-number" id="walkInsToday">0</div>
+                        <div class="text-muted small">Walk-in Patients (Today)</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="col-lg-6 mb-3">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title mb-4">
+                  <i class="fas fa-bolt me-2 text-warning"></i>Quick Actions
+                </h5>
+                <div class="d-grid gap-2">
+                  <a href="#" class="action-btn" data-bs-toggle="modal" data-bs-target="#walkInModal">
+                    <i class="fas fa-user-plus text-warning"></i>
+                    <div>
+                      <div class="fw-semibold">Register Walk-in Patient</div>
+                      <div class="text-muted small">Immediate patient registration</div>
+                    </div>
+                  </a>
+                  <a href="admissions.html" class="action-btn">
+                    <i class="fas fa-bed text-success"></i>
+                    <div>
+                      <div class="fw-semibold">Admit Patient</div>
+                      <div class="text-muted small">Register new patient admission</div>
+                    </div>
+                  </a>
+                  <a href="discharge.html" class="action-btn">
+                    <i class="fas fa-sign-out-alt text-danger"></i>
+                    <div>
+                      <div class="fw-semibold">Discharge Patient</div>
+                      <div class="text-muted small">Process patient discharge</div>
+                    </div>
+                  </a>
+                  <a href="appointments.html" class="action-btn">
+                    <i class="fas fa-calendar-plus text-primary"></i>
+                    <div>
+                      <div class="fw-semibold">Manage Appointments</div>
+                      <div class="text-muted small">View and schedule appointments</div>
+                    </div>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Appointments -->
+        <div class="row mb-4">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title mb-4">
+                  <i class="fas fa-calendar-day me-2 text-primary"></i>Today's Schedule
+                </h5>
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>Time</th>
+                        <th>Patient</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="appointmentsTableBody">
+                      <tr>
+                        <td colspan="5" class="text-center text-muted">
+                          <i class="fas fa-spinner fa-spin me-2"></i>Loading appointments...
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Admissions -->
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title mb-4">
+                  <i class="fas fa-hospital me-2 text-success"></i>Recent Admissions
+                </h5>
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>Patient</th>
+                        <th>Admission Date</th>
+                        <th>Ward/Bed</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admissionsTableBody">
+                      <tr>
+                        <td colspan="5" class="text-center text-muted">
+                          <i class="fas fa-spinner fa-spin me-2"></i>Loading admissions...
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    // Check authentication
+    function checkAuth() {
+      const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+      if (!token) {
+        window.location.href = 'login.html';
+        return false;
+      }
+      return true;
+    }
+
+    // Load user data
+    async function loadUserData() {
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch('/api/auth/me', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            const user = data.data;
+            const name = user.name || user.username || `${user.firstName} ${user.lastName}` || 'Provider';
+            
+            document.getElementById('userName').textContent = name;
+            document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+          }
+        }
+      } catch (error) {
+        console.error('Error loading user data:', error);
+      }
+    }
+
+    // Load dashboard data
+    async function loadDashboardData() {
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch('/api/dashboard/provider', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            const dashboardData = data.data;
+            
+            // Update stats
+            document.getElementById('patientsToday').textContent = dashboardData.stats?.todayAppointments || 0;
+            document.getElementById('appointmentsToday').textContent = dashboardData.stats?.todayAppointments || 0;
+            document.getElementById('activeAdmissions').textContent = dashboardData.stats?.activeAdmissions || 0;
+            document.getElementById('walkInsToday').textContent = dashboardData.stats?.walkInsToday || 0;
+            
+            // Load appointments
+            loadAppointments(dashboardData.appointments || []);
+            
+            // Load admissions
+            loadAdmissions(dashboardData.admissions || []);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading dashboard data:', error);
+        // Show error state
+        document.getElementById('appointmentsTableBody').innerHTML = '<tr><td colspan="5" class="text-center text-danger">Failed to load appointments</td></tr>';
+        document.getElementById('admissionsTableBody').innerHTML = '<tr><td colspan="5" class="text-center text-danger">Failed to load admissions</td></tr>';
+      }
+    }
+
+    // Load appointments
+    function loadAppointments(appointments) {
+      const tableBody = document.getElementById('appointmentsTableBody');
+      
+      if (appointments.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No appointments scheduled for today</td></tr>';
+        return;
+      }
+      
+      tableBody.innerHTML = appointments.map(appointment => {
+        const typeClass = appointment.type === 'Emergency' ? 'bg-danger' : 
+                         appointment.type === 'Walk-in' ? 'bg-warning' : 'bg-primary';
+        const typeBadge = `<span class="badge ${typeClass}">${appointment.type || 'General'}</span>`;
+        
+        return `
+        <tr>
+          <td>${appointment.time}</td>
+          <td>${appointment.patientId?.firstName || 'N/A'} ${appointment.patientId?.lastName || ''}</td>
+          <td>${typeBadge}</td>
+          <td><span class="badge status-${appointment.status || 'pending'}">${appointment.status || 'Pending'}</span></td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary">View Details</button>
+          </td>
+        </tr>
+        `;
+      }).join('');
+    }
+
+    // Load admissions
+    function loadAdmissions(admissions) {
+      const tableBody = document.getElementById('admissionsTableBody');
+      
+      if (admissions.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No recent admissions</td></tr>';
+        return;
+      }
+      
+      tableBody.innerHTML = admissions.map(admission => `
+        <tr>
+          <td>${admission.patientId?.firstName || 'N/A'} ${admission.patientId?.lastName || ''}</td>
+          <td>${new Date(admission.admissionDate).toLocaleDateString()}</td>
+          <td>${admission.ward || 'N/A'} / ${admission.bedNumber || 'N/A'}</td>
+          <td><span class="badge status-${admission.status || 'active'}">${admission.status || 'Active'}</span></td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary">View Details</button>
+            <a href="discharge.html?id=${admission._id}" class="btn btn-sm btn-outline-warning">Discharge</a>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Logout handler
+    document.getElementById('logoutBtn').addEventListener('click', function(e) {
+      e.preventDefault();
+      if (confirm('Are you sure you want to logout?')) {
+        localStorage.removeItem('mamacare_token');
+        localStorage.removeItem('token');
+        window.location.href = '../index.html';
+      }
+    });
+
+    // Walk-in registration handler
+    document.getElementById('submitWalkIn').addEventListener('click', async function() {
+      const patientName = document.getElementById('patientName').value;
+      const phoneNumber = document.getElementById('phoneNumber').value;
+      const bookingType = document.getElementById('bookingType').value;
+      const immediateAdmission = document.getElementById('immediateAdmission').checked;
+      const notes = document.getElementById('notes').value;
+
+      // Validate required fields
+      if (!patientName || !phoneNumber) {
+        alert('Patient name and phone number are required');
+        return;
+      }
+
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch('/api/appointments/walk-in', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            patientName,
+            phoneNumber,
+            bookingType,
+            immediateAdmission,
+            notes
+          })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          // Close modal
+          const modal = bootstrap.Modal.getInstance(document.getElementById('walkInModal'));
+          modal.hide();
+          
+          // Refresh appointments table
+          loadAppointments();
+          
+          // Update dashboard stats
+          loadDashboardData();
+          
+          alert('Walk-in patient registered successfully!');
+        } else {
+          alert(result.message || 'Registration failed');
+        }
+      } catch (error) {
+        console.error('Walk-in registration error:', error);
+        alert('Registration failed. Please try again.');
+      }
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      if (checkAuth()) {
+        loadUserData();
+        loadDashboardData();
+      }
+    });
+  </script>
+
+  <!-- Walk-in Registration Modal -->
+  <div class="modal fade" id="walkInModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="fas fa-user-plus me-2"></i>Register Walk-in Patient
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="walkInForm">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="patientName" class="form-label">Patient Name *</label>
+                <input type="text" class="form-control" id="patientName" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="phoneNumber" class="form-label">Phone Number *</label>
+                <input type="tel" class="form-control" id="phoneNumber" required placeholder="07XXXXXXXX">
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="bookingType" class="form-label">Booking Type</label>
+                <select class="form-select" id="bookingType">
+                  <option value="Walk-in">Walk-in</option>
+                  <option value="Emergency">Emergency</option>
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="immediateAdmission" class="form-label">
+                  <input type="checkbox" id="immediateAdmission">
+                  Immediate Admission
+                </label>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-12 mb-3">
+                <label for="notes" class="form-label">Basic Details / Notes</label>
+                <textarea class="form-control" id="notes" rows="3" placeholder="Patient condition, symptoms, etc."></textarea>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="submitWalkIn">Register Patient</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

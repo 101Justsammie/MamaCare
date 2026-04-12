@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MamaCare V2 — Complete Maternal Health Management System</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- External Libraries -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  
+  <!-- MamaCare Unified CSS -->
+  <link href="/css/style.css?v=3.9.0" rel="stylesheet">
+  
+  <!-- Custom Styles for Landing Page -->
+  <style>
+    /* Tailwind-style utility classes */
+    .bg-gradient-to-br {
+      background: linear-gradient(to bottom right, var(--slate-900), var(--slate-800));
+    }
+    
+    .from-slate-900 {
+      --tw-gradient-from: rgb(15 23 42);
+    }
+    
+    .to-slate-800 {
+      --tw-gradient-to: rgb(30 41 59);
+    }
+    
+    /* Global Sage + Teal Color System */
+    .text-sage-700 {
+      color: #3d5c55;
+    }
+    
+    .text-sage-500 {
+      color: #6b8c84;
+    }
+    
+    .text-sage-200 {
+      color: #d6dedb;
+    }
+    
+    .text-sage-100 {
+      color: #e8edeb;
+    }
+    
+    .text-sage-50 {
+      color: #f2f5f3;
+    }
+    
+    .text-teal-brand {
+      color: #0d7a63;
+    }
+    
+    .text-teal-mid {
+      color: #0a5c4a;
+    }
+    
+    .text-teal-light {
+      color: #d6e8e4;
+    }
+    
+    .text-teal-glow {
+      color: #5eead4;
+    }
+    
+    .text-rose-brand {
+      color: #c0395a;
+    }
+    
+    .text-rose-light {
+      color: #f5e6eb;
+    }
+    
+    .bg-sage-50 {
+      background-color: #f2f5f3;
+    }
+    
+    .bg-sage-100 {
+      background-color: #e8edeb;
+    }
+    
+    .bg-sage-200 {
+      background-color: #d6dedb;
+    }
+    
+    .bg-sage-300 {
+      background-color: #b8c8c3;
+    }
+    
+    .bg-teal-brand {
+      background-color: #0d7a63;
+    }
+    
+    .bg-teal-mid {
+      background-color: #0a5c4a;
+    }
+    
+    .bg-teal-light {
+      background-color: #d6e8e4;
+    }
+    
+    .bg-rose-brand {
+      background-color: #c0395a;
+    }
+    
+    .bg-rose-light {
+      background-color: #f5e6eb;
+    }
+    
+    .border-sage-200 {
+      border-color: #d6dedb;
+    }
+    
+    .border-sage-300 {
+      border-color: #b8c8c3;
+    }
+    
+    /* Section Eyebrow Labels */
+    .section-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #0d7a63;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 0.5rem;
+    }
+    
+    /* Global Typography */
+    body {
+      background: #f2f5f3;
+      color: #3d5c55;
+      font-family: 'DM Sans', sans-serif;
+      line-height: 1.6;
+    }
+    
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'DM Serif Display', Georgia, serif;
+    }
+    
+    .muted-text {
+      color: #6b8c84;
+    }
+    .hero-section {
+      background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('/images/umoja-hospital.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      padding: 150px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .italic-serif {
+      font-family: 'Georgia', serif;
+      font-style: italic;
+      color: #14b8a6;
+    }
+    
+    .social-proof {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-8);
+      margin-top: var(--space-12);
+      flex-wrap: wrap;
+    }
+    
+    .stat-item {
+      text-align: center;
+      padding: var(--space-4);
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(5px);
+      min-width: 120px;
+    }
+    
+    .stat-number {
+      font-size: var(--text-2xl);
+      font-weight: 700;
+      color: #0e6b5a;
+      margin-bottom: var(--space-2);
+    }
+    
+    .stat-label {
+      font-size: var(--text-sm);
+      color: #475569;
+      font-weight: 500;
+    }
+    
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: none;
+      text-align: center;
+      padding: var(--space-6);
+    }
+    
+    .hero-title {
+      font-size: var(--text-5xl);
+      font-weight: 700;
+      margin-bottom: var(--space-6);
+      line-height: 1.1;
+      color: #ffffff;
+      text-shadow: 0 4px 8px rgba(0,0,0,0.8), 0 2px 4px rgba(0,0,0,0.5);
+      background: rgba(0,0,0,0.1);
+      padding: var(--space-4) var(--space-6);
+      border-radius: 12px;
+      display: inline-block;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    
+    .hero-subtitle {
+      font-size: var(--text-xl);
+      margin-bottom: var(--space-8);
+      opacity: 0.98;
+      line-height: 1.6;
+      color: #f1f5f9;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8), 0 1px 2px rgba(0,0,0,0.5);
+      background: rgba(0,0,0,0.15);
+      padding: var(--space-3) var(--space-6);
+      border-radius: 8px;
+      max-width: 600px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    
+    .hero-buttons {
+      display: flex;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: var(--space-8);
+    }
+    
+    .hero-buttons .btn {
+      padding: var(--space-4) var(--space-6);
+      font-weight: 600;
+      font-size: var(--text-lg);
+      border-radius: 8px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      text-decoration: none;
+      border: 2px solid transparent;
+    }
+    
+    .hero-buttons .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(37, 99, 235, 0.2);
+    }
+    
+    .hero-buttons .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: white;
+      border-color: #2563eb;
+      box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3);
+    }
+    
+    .hero-buttons .btn-primary:hover {
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+      box-shadow: 0 6px 12px rgba(37, 99, 235, 0.4);
+      transform: translateY(-3px);
+    }
+    
+    .hero-buttons .btn-outline {
+      background: rgba(255, 255, 255, 0.9);
+      color: #2563eb;
+      border-color: #2563eb;
+      backdrop-filter: blur(10px);
+    }
+    
+    .hero-buttons .btn-outline:hover {
+      background: #2563eb;
+      color: white;
+      box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3);
+      transform: translateY(-2px);
+    }
+    
+    .features-section {
+      padding: 100px 0;
+      background: #e8edeb;
+    }
+    
+    /* Services Grid - 3x2 Layout */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      margin-top: var(--space-8);
+    }
+    
+    .service-card {
+      border: 1px solid #d6dedb;
+      border-radius: 0;
+      padding: 2rem 1.75rem;
+      background: #f2f5f3;
+      text-align: left;
+      transition: all 0.3s ease;
+    }
+    
+    .service-card:hover {
+      background: #ffffff;
+      border-color: #0d7a63;
+      border-left: 3px solid #0d7a63;
+      box-shadow: 0 4px 16px rgba(13,122,99,0.08);
+    }
+    
+    .service-card .service-icon {
+      width: 52px;
+      height: 52px;
+      background: #d6e8e4;
+      border: 1.5px solid #b8c8c3;
+      border-radius: 50%;
+      color: #0d7a63;
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+    }
+    
+    .service-card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #0d2b26;
+      margin: 1rem 0 0.4rem;
+    }
+    
+    .service-card p {
+      color: #6b8c84;
+      line-height: 1.6;
+      margin-bottom: 0.75rem;
+    }
+    
+    .card-link {
+      font-size: 0.8rem;
+      color: #0d7a63;
+      font-weight: 500;
+      text-decoration: none;
+      margin-top: 0.75rem;
+      display: inline-block;
+    }
+    
+    .card-link:hover {
+      color: #0a5c4a;
+    }
+    
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: var(--space-6);
+      margin-top: var(--space-8);
+    }
+    
+    .feature-card {
+      text-align: center;
+      padding: var(--space-8);
+      border-radius: 16px;
+      background: white;
+      border: 1px solid #e5e7eb;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #2563eb, #3b82f6);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .feature-card:hover {
+      border-color: #d1d5db;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      transform: translateY(-8px);
+    }
+    
+    .feature-card:hover::before {
+      opacity: 1;
+    }
+    
+    .feature-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto var(--space-6);
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: white;
+      box-shadow: 0 8px 16px rgba(37, 99, 235, 0.3);
+    }
+    
+    .feature-title {
+      font-size: var(--text-xl);
+      font-weight: 600;
+      margin-bottom: var(--space-4);
+      color: #1e293b;
+    }
+    
+    .feature-description {
+      font-size: var(--text-base);
+      color: var(--gray-600);
+      line-height: 1.6;
+    }
+    
+    /* Step Cards with Tags */
+    .step-card {
+      border: 1px solid #d6dedb;
+      border-radius: 12px;
+      background: #ffffff;
+      box-shadow: 0 1px 6px rgba(13,43,38,0.06);
+      text-align: center;
+      padding: var(--space-8);
+      transition: all 0.3s ease;
+    }
+    
+    .step-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(13,43,38,0.10);
+    }
+    
+    .step-number {
+      width: 60px;
+      height: 60px;
+      background: #0d7a63;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-2xl);
+      font-weight: 600;
+      margin: 0 auto var(--space-6);
+      box-shadow: 0 4px 8px rgba(13,122,99,0.3);
+    }
+    
+    .step-card h3 {
+      font-size: var(--text-xl);
+      font-weight: 600;
+      margin-bottom: var(--space-4);
+      color: #0d2b26;
+    }
+    
+    .step-card p {
+      color: #6b8c84;
+      line-height: 1.6;
+      margin-bottom: 0.75rem;
+    }
+    
+    .step-tag {
+      background: #d6e8e4;
+      color: #3d5c55;
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 100px;
+      display: inline-block;
+      margin-top: 0.75rem;
+      border: 1px solid #b8c8c3;
+    }
+    
+    /* About Section - Dark Teal Design */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+    
+    .about-stats-panel {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 2.5rem;
+    }
+    
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    
+    .stat-box strong {
+      font-family: 'DM Serif Display';
+      font-size: 2.2rem;
+      color: #5eead4;
+      display: block;
+    }
+    
+    .stat-box span {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.6);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    
+    .about-checklist {
+      list-style: none;
+      padding: 0;
+      margin-bottom: 2rem;
+    }
+    
+    .about-checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 0.75rem;
+    }
+    
+    .about-checklist i {
+      color: #5eead4;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    
+    /* Trust Badges */
+    .trust-badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 1.75rem;
+    }
+    
+    /* Footer - Dark Teal Design */
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+    }
+    
+    .footer-brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1rem;
+    }
+    
+    .footer-brand-name {
+      flex: 1;
+    }
+    
+    .footer-social {
+      display: flex;
+      gap: 12px;
+      margin-top: 1.5rem;
+    }
+    
+    .social-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    
+    .social-icon:hover {
+      border-color: #5eead4;
+      color: #5eead4;
+    }
+    
+    .footer-column ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .footer-column li {
+      margin-bottom: 0.75rem;
+    }
+    
+    .footer-column a {
+      font-size: 0.875rem;
+      color: rgba(255,255,255,0.55);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+    
+    .footer-column a:hover {
+      color: white;
+    }
+    
+    .footer-contact {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .contact-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 0.875rem;
+      color: rgba(255,255,255,0.55);
+    }
+    
+    .footer-bottom-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    
+    .footer-bottom-links {
+      display: flex;
+      gap: 16px;
+    }
+    
+    .footer-bottom-links a {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.3);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+    
+    .footer-bottom-links a:hover {
+      color: rgba(255,255,255,0.65);
+    }
+    
+    .dashboard-preview {
+      padding: 100px 0;
+      background: var(--gray-50);
+    }
+    
+    .preview-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-12);
+      align-items: center;
+    }
+    
+    .preview-content h2 {
+      font-size: var(--text-4xl);
+      margin-bottom: var(--space-6);
+      color: var(--gray-900);
+    }
+    
+    .preview-content p {
+      font-size: var(--text-lg);
+      margin-bottom: var(--space-8);
+      color: var(--gray-600);
+    }
+    
+    .preview-image {
+      background: white;
+      border-radius: var(--radius-2xl);
+      padding: var(--space-6);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--gray-200);
+    }
+    
+    .preview-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-4);
+    }
+    
+    .preview-stat {
+      text-align: center;
+      padding: var(--space-4);
+      background: var(--gray-50);
+      border-radius: var(--radius-lg);
+    }
+    
+    .preview-stat-number {
+      font-size: var(--text-2xl);
+      font-weight: 700;
+      color: var(--primary-600);
+    }
+    
+    .preview-stat-label {
+      font-size: var(--text-sm);
+      color: var(--gray-500);
+      margin-top: var(--space-1);
+    }
+    
+    .cta-section {
+      padding: 100px 0;
+      background: linear-gradient(135deg, #0d7a63 0%, #0a5c4a 50%, #083d32 100%);
+      color: #459963;
+      text-align: center;
+    }
+    
+    .cta-title {
+      font-size: var(--text-4xl);
+      margin-bottom: var(--space-6);
+    }
+    
+    .cta-subtitle {
+      font-size: var(--text-xl);
+      margin-bottom: var(--space-8);
+      opacity: 0.9;
+    }
+    
+    /* Responsive Breakpoints */
+    @media (max-width: 992px) {
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 48px;
+      }
+      
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+      }
+      
+      .services-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .services-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      
+      .footer-bottom-content {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .trust-badges {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .hero-buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar fixed-top">
+    <div class="navbar-container backdrop-blur">
+      <a href="/" class="navbar-brand">
+        <div class="navbar-logo">
+          <i class="fas fa-heartbeat text-teal-600"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-serif">Umoja</span>
+          <span class="brand-sans">MamaCare</span>
+        </div>
+      </a>
+      
+      <div class="navbar-menu">
+        <a href="#" class="navbar-link">Home</a>
+        <a href="#about" class="navbar-link">About</a>
+        <a href="#services" class="navbar-link">Services</a>
+        <a href="#contact" class="navbar-link">Contact</a>
+        <a href="/pages/login.html" class="btn btn-outline btn-sm">Login</a>
+        <a href="/pages/register.html" class="btn btn-teal-600 btn-sm">Register</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-content">
+        <h1 class="hero-title">
+          <span class="italic-serif">Compassionate Care</span> for Every Step of Motherhood
+        </h1>
+        <p class="hero-subtitle">
+          From your first prenatal visit to a safe delivery at Umoja Hospital, MamaCare keeps your health records and appointments in one secure place.
+        </p>
+        <div class="hero-buttons">
+          <a href="/pages/register.html" class="btn btn-lg btn-primary">
+            <i class="fas fa-user-plus"></i>
+            Register
+          </a>
+          <a href="/pages/login.html" class="btn btn-lg btn-outline">
+            <i class="fas fa-calendar"></i>
+            Book Appointment
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="features-section bg-warm-teal">
+    <div class="container">
+      <div class="text-center">
+        <p class="section-eyebrow">What We Offer</p>
+        <h2 class="text-4xl font-bold mb-4" style="color: #0d2b26;">Our Services</h2>
+        <p class="text-xl muted-text mb-12">
+          Complete maternal healthcare solutions
+        </p>
+      </div>
+      
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-icon">
+            <i class="fas fa-user-md"></i>
+          </div>
+          <h3>Expert Medical Team</h3>
+          <p>Our obstetricians, midwives, and maternal-fetal specialists bring decades of combined experience. Each care plan is tailored to your trimester, risk profile, and personal preferences.</p>
+          <a href="#" class="card-link">Learn more →</a>
+        </div>
+        
+        <div class="service-card">
+          <div class="service-icon">
+            <i class="fas fa-calendar-check"></i>
+          </div>
+          <h3>Smart Scheduling</h3>
+          <p>Book appointments anytime with our intelligent system that matches you with the right specialist based on availability, urgency, and your medical history.</p>
+          <a href="#" class="card-link">Learn more →</a>
+        </div>
+        
+        <div class="service-card">
+          <div class="service-icon">
+            <i class="fas fa-video"></i>
+          </div>
+          <h3>Telehealth Visits</h3>
+          <p>Connect with your healthcare provider from home through secure video consultations, reducing travel time while maintaining quality care for routine check-ups.</p>
+          <a href="#" class="card-link">Learn more →</a>
+        </div>
+        
+        <div class="service-card">
+          <div class="service-icon">
+            <i class="fas fa-file-medical"></i>
+          </div>
+          <h3>Digital Health Records</h3>
+          <p>Access your complete medical history, test results, and treatment plans anytime through our secure patient portal with instant updates from your care team.</p>
+          <a href="#" class="card-link">Learn more →</a>
+        </div>
+        
+        <div class="service-card">
+          <div class="service-icon">
+            <i class="fas fa-mobile-payment"></i>
+          </div>
+          <h3>M-Pesa Payments</h3>
+          <p>Pay for consultations, tests, and treatments instantly using Kenya's trusted mobile money service, with automatic receipts.</p>
+          <a href="#" class="card-link">Learn more →</a>
+        </div>
+        
+        <div class="service-card">
+          <div class="service-icon">
+            <i class="fas fa-bell"></i>
+          </div>
+          <h3>Appointment Reminders</h3>
+          <p>Never miss an important appointment with automated SMS reminders, medication alerts, and personalized preparation instructions for each visit.</p>
+          <a href="#" class="card-link">Learn more →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section id="services" class="how-it-works" style="background: #f2f5f3;">
+    <div class="container">
+      <div class="text-center">
+        <p class="section-eyebrow">How It Works</p>
+        <h2 class="text-4xl font-bold mb-4" style="color: #0d2b26;">Simple Steps to Get Started</h2>
+        <p class="text-xl muted-text mb-12">
+          Your maternal health journey made easy
+        </p>
+      </div>
+      
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-number">1</div>
+          <h3>Register</h3>
+          <p>Create your account as a patient, doctor, or admin. Our secure registration process takes just minutes to complete.</p>
+          <span class="step-tag">Free to join</span>
+        </div>
+        
+        <div class="step-card">
+          <div class="step-number">2</div>
+          <h3>Book</h3>
+          <p>Schedule appointments and pay via M-Pesa. Choose your preferred specialist and time slot with instant confirmation.</p>
+          <span class="step-tag">Instant confirmation</span>
+        </div>
+        
+        <div class="step-card">
+          <div class="step-number">3</div>
+          <h3>Manage</h3>
+          <p>Track appointments and manage patient care. Access your records and communicate with your care team anytime.</p>
+          <span class="step-tag">End-to-end care</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="about-section" style="background: #0d2b26;">
+    <div class="container">
+      <div class="about-grid">
+        <!-- Content Only - No Stats Panel -->
+        <div class="about-content-full">
+          <p class="section-eyebrow" style="color: #5eead4;">About MamaCare</p>
+          <h2 style="color: #ffffff; text-align: center;">Why Choose MamaCare?</h2>
+          <p style="color: rgba(255,255,255,0.72); margin-bottom: 1.5rem; text-align: center;">
+            Umoja Hospital is committed to reducing wait times and improving maternal outcomes. MamaCare was designed to eliminate the stress of manual queues, allowing mothers to focus on what matters most: their health and their baby.
+          </p>
+          <p style="color: rgba(255,255,255,0.72); margin-bottom: 2rem; text-align: center;">
+            Our integrated platform combines cutting-edge technology with compassionate care, ensuring every mother receives the attention and support she deserves throughout her pregnancy journey.
+          </p>
+          
+          <!-- Checklist -->
+          <ul class="about-checklist" style="text-align: center;">
+            <li><i class="fas fa-circle-check"></i> Accredited obstetric & midwifery specialists</li>
+            <li><i class="fas fa-circle-check"></i> Integrated lab, pharmacy & imaging</li>
+            <li><i class="fas fa-circle-check"></i> Encrypted patient data — NHIF-aligned</li>
+            <li><i class="fas fa-circle-check"></i> M-Pesa billing & insurance support</li>
+            <li><i class="fas fa-circle-check"></i> 24/7 emergency maternal support line</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section id="contact" class="cta-section" style="background: linear-gradient(135deg, #0d7a63 0%, #0a5c4a 50%, #083d32 100%);">
+    <div class="container">
+      <div class="text-center">
+        <h2 class="cta-title" style="color: #ffffff; font-family: 'DM Serif Display', Georgia, serif; font-size: clamp(2rem, 3.5vw, 3rem);">Get Started Today</h2>
+        <p class="cta-subtitle" style="color: rgba(255,255,255,0.78);">
+          Join Umoja Hospital's maternal health management system and experience compassionate care combined with cutting-edge technology.
+        </p>
+        
+        <div class="cta-buttons">
+          <a href="/pages/register.html" class="btn btn-lg" style="background: #ffffff; color: #0d7a63; font-weight: 600; border: 2px solid #ffffff;">
+            <i class="fas fa-user-plus"></i>
+            Start Your Journey
+          </a>
+          <a href="/pages/login.html" class="btn btn-lg btn-outline" style="background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.92); border: 1.5px solid rgba(255,255,255,0.35);">
+            <i class="fas fa-sign-in-alt"></i>
+            Login to Account
+          </a>
+        </div>
+        
+        <!-- Trust Badges -->
+        <div class="trust-badges">
+          <span class="trust-badge"><i class="fas fa-lock"></i> Secure &amp; Encrypted</span>
+          <span class="trust-badge"><i class="fas fa-id-card"></i> NHIF Accepted</span>
+          <span class="trust-badge"><i class="fas fa-mobile-screen-button"></i> M-Pesa Enabled</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer style="background: #0d2b26; padding: 64px 0 48px;">
+    <div class="container">
+      <div class="footer-grid">
+        <!-- Column 1 - Brand -->
+        <div class="footer-brand">
+          <div class="footer-brand-header">
+            <div class="footer-logo" style="background: #0d7a63; border-radius: 10px; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;">
+              <i class="fas fa-heartbeat" style="color: white; font-size: 1.2rem;"></i>
+            </div>
+            <div class="footer-brand-name">
+              <h3 style="font-family: 'DM Serif Display'; font-size: 1.2rem; color: white; margin: 0; margin-bottom: 0.25rem;">Umoja MamaCare</h3>
+              <p style="font-size: 0.8rem; color: rgba(255,255,255,0.4); margin: 0;">Maternal Health Management System</p>
+            </div>
+          </div>
+          <p style="font-size: 0.875rem; color: rgba(255,255,255,0.5); margin-top: 1rem; max-width: 260px; line-height: 1.7;">
+            Providing compassionate, technology-enabled maternal healthcare for mothers across Nairobi and beyond.
+          </p>
+          <div class="footer-social">
+            <a href="#" class="social-icon"><i class="fab fa-facebook"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="social-icon"><i class="fab fa-whatsapp"></i></a>
+          </div>
+        </div>
+        
+        <!-- Column 2 - Platform -->
+        <div class="footer-column">
+          <h4 style="font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 1rem;">Platform</h4>
+          <ul>
+            <li><a href="#">Home</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#">How It Works</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="/pages/register.html">Register</a></li>
+            <li><a href="/pages/login.html">Login</a></li>
+          </ul>
+        </div>
+        
+        <!-- Column 3 - Services -->
+        <div class="footer-column">
+          <h4 style="font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 1rem;">Services</h4>
+          <ul>
+            <li><a href="#">Antenatal Care</a></li>
+            <li><a href="#">Telehealth Visits</a></li>
+            <li><a href="#">Lab &amp; Imaging</a></li>
+            <li><a href="#">Postnatal Care</a></li>
+            <li><a href="#">Emergency Support</a></li>
+          </ul>
+        </div>
+        
+        <!-- Column 4 - Contact -->
+        <div class="footer-column">
+          <h4 style="font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 1rem;">Contact</h4>
+          <div class="footer-contact">
+            <div class="contact-row">
+              <i class="fas fa-location-dot" style="color: #5eead4; flex-shrink: 0; margin-top: 3px;"></i>
+              <span>Umoja II, Nairobi, Kenya</span>
+            </div>
+            <div class="contact-row">
+              <i class="fas fa-phone" style="color: #5eead4; flex-shrink: 0; margin-top: 3px;"></i>
+              <span>+254 700 000 000</span>
+            </div>
+            <div class="contact-row">
+              <i class="fas fa-envelope" style="color: #5eead4; flex-shrink: 0; margin-top: 3px;"></i>
+              <span>care@umojamamacare.co.ke</span>
+            </div>
+            <div class="contact-row">
+              <i class="fas fa-clock" style="color: #5eead4; flex-shrink: 0; margin-top: 3px;"></i>
+              <span>Mon–Sat · 8 am – 6 pm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Bottom Bar -->
+      <div class="footer-bottom" style="border-top: 1px solid rgba(255,255,255,0.08); padding: 20px 0; margin-top: 48px;">
+        <div class="footer-bottom-content">
+          <p style="font-size: 0.8rem; color: rgba(255,255,255,0.3); margin: 0;">&copy; 2025 Umoja MamaCare. All rights reserved.</p>
+          <div class="footer-bottom-links">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Use</a>
+            <a href="#">Accessibility</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JavaScript -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/app.js?v=2.0.0"></script>
+</body>
+</html>

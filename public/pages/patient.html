@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Dashboard - MamaCare V2</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Custom Theme Colors -->
+  <style>
+    :root {
+      --mamacare-primary: #0d9e72;
+      --mamacare-primary-dark: #0a5c45;
+      --mamacare-secondary: #6b7280;
+      --mamacare-success: #10b981;
+      --mamacare-warning: #d97706;
+      --mamacare-danger: #dc2626;
+      --mamacare-light: #f8fafc;
+    }
+    
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--mamacare-light);
+    }
+    
+    .sidebar {
+      background-color: var(--mamacare-primary-dark);
+      min-height: 100vh;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+    
+    .sidebar-logo {
+      color: white;
+      font-weight: 700;
+      font-size: 1.25rem;
+      padding: 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .nav-item {
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+      padding: 0.75rem 1.5rem;
+      display: block;
+      border-radius: 0.5rem;
+      margin: 0.25rem 0.75rem;
+      transition: all 0.3s ease;
+    }
+    
+    .nav-item:hover, .nav-item.active {
+      background-color: rgba(255,255,255,0.15);
+      color: white;
+    }
+    
+    .user-avatar {
+      background-color: var(--mamacare-primary);
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+    
+    .btn-mamacare {
+      background-color: var(--mamacare-primary);
+      border-color: var(--mamacare-primary);
+      color: white;
+    }
+    
+    .btn-mamacare:hover {
+      background-color: var(--mamacare-primary-dark);
+      border-color: var(--mamacare-primary-dark);
+      color: white;
+    }
+    
+    .btn-outline-mamacare {
+      border-color: var(--mamacare-primary);
+      color: var(--mamacare-primary);
+    }
+    
+    .btn-outline-mamacare:hover {
+      background-color: var(--mamacare-primary);
+      border-color: var(--mamacare-primary);
+      color: white;
+    }
+    
+    .card {
+      border: none;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      border-radius: 1rem;
+    }
+    
+    .stat-card {
+      transition: transform 0.2s ease;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-2px);
+    }
+    
+    .stat-icon {
+      background-color: var(--mamacare-primary);
+      color: white;
+      width: 48px;
+      height: 48px;
+      border-radius: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+    
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--mamacare-primary);
+    }
+    
+    .action-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 0.75rem;
+      text-decoration: none;
+      color: #374151;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    
+    .action-btn:hover {
+      background: var(--mamacare-light);
+      border-color: var(--mamacare-primary);
+      color: var(--mamacare-primary);
+      transform: translateY(-1px);
+    }
+    
+    .badge {
+      font-weight: 500;
+    }
+    
+    .status-active {
+      background-color: #d1fae5;
+      color: #10b981;
+    }
+    
+    .status-completed {
+      background-color: #d1fae5;
+      color: #10b981;
+    }
+    
+    .status-pending {
+      background-color: #fef3c7;
+      color: #d97706;
+    }
+    
+    .status-confirmed {
+      background-color: #d1fae5;
+      color: #10b981;
+    }
+    
+    .status-cancelled {
+      background-color: #fee2e2;
+      color: #dc2626;
+    }
+    
+    .status-unpaid {
+      background-color: #fef3c7;
+      color: #d97706;
+    }
+    
+    .status-paid {
+      background-color: #d1fae5;
+      color: #10b981;
+    }
+    
+    .alert-mamacare-success {
+      background-color: #d1fae5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+    
+    .alert-mamacare-danger {
+      background-color: #fee2e2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+  </style>
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar -->
+      <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+        <div class="sidebar-logo">
+          <i class="fas fa-heartbeat me-2"></i>MamaCare V2
+        </div>
+        <div class="sidebar-nav">
+          <a href="home.html" class="nav-item">
+            <i class="fas fa-home me-2"></i>Home
+          </a>
+          <a href="patient.html" class="nav-item active">
+            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+          </a>
+          <a href="appointments.html" class="nav-item">
+            <i class="fas fa-calendar-check me-2"></i>Appointments
+          </a>
+          <a href="payments.html" class="nav-item">
+            <i class="fas fa-credit-card me-2"></i>Payments
+          </a>
+          <a href="profile.html" class="nav-item">
+            <i class="fas fa-user me-2"></i>Profile
+          </a>
+          <a href="medical-records.html" class="nav-item">
+            <i class="fas fa-file-medical me-2"></i>Medical Records
+          </a>
+          <a href="#" class="nav-item" id="logoutBtn">
+            <i class="fas fa-sign-out-alt me-2"></i>Logout
+          </a>
+        </div>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+          <h1 class="h2">Dashboard</h1>
+          <div class="d-flex align-items-center">
+            <div class="user-avatar me-2" id="userAvatar">P</div>
+            <span id="userName" class="text-muted">Patient</span>
+          </div>
+        </div>
+
+        <!-- Dashboard Stats -->
+        <div class="row mb-4">
+          <div class="col-lg-6 mb-3">
+            <div class="card stat-card h-100">
+              <div class="card-body">
+                <h5 class="card-title mb-4">
+                  <i class="fas fa-chart-line me-2 text-primary"></i>Quick Stats
+                </h5>
+                <div class="row g-3">
+                  <div class="col-12">
+                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                      <div class="stat-icon me-3">
+                        <i class="fas fa-calendar-check"></i>
+                      </div>
+                      <div class="flex-grow-1">
+                        <div class="stat-number" id="upcomingCount">0</div>
+                        <div class="text-muted small">Upcoming Appointments</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                      <div class="stat-icon me-3">
+                        <i class="fas fa-check-circle"></i>
+                      </div>
+                      <div class="flex-grow-1">
+                        <div class="stat-number" id="completedCount">0</div>
+                        <div class="text-muted small">Completed Appointments</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                      <div class="stat-icon me-3">
+                        <i class="fas fa-credit-card"></i>
+                      </div>
+                      <div class="flex-grow-1">
+                        <div class="stat-number" id="totalPayments">KES 0</div>
+                        <div class="text-muted small">Total Payments</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="col-lg-6 mb-3">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title mb-4">
+                  <i class="fas fa-bolt me-2 text-warning"></i>Quick Actions
+                </h5>
+                <div class="d-grid gap-2">
+                  <a href="appointments.html" class="action-btn">
+                    <i class="fas fa-calendar-plus"></i>
+                    Book Appointment
+                  </a>
+                  <a href="payments.html" class="action-btn">
+                    <i class="fas fa-money-bill-wave"></i>
+                    Make Payment
+                  </a>
+                  <a href="medical-records.html" class="action-btn">
+                    <i class="fas fa-file-medical"></i>
+                    View Records
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h5 class="card-title mb-0">
+                <i class="fas fa-history me-2 text-primary"></i>Recent Activity
+              </h5>
+              <button class="btn btn-outline-mamacare btn-sm" onclick="loadDashboardData()">
+                <i class="fas fa-sync-alt me-1"></i>Refresh
+              </button>
+            </div>
+            
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead class="table-light">
+                  <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardTableBody">
+                  <tr>
+                    <td colspan="4" class="text-center py-4">Loading activity...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Check authentication
+    function checkAuth() {
+      const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+      if (!token) {
+        window.location.href = 'login.html';
+        return false;
+      }
+      return true;
+    }
+
+    // Load user data
+    async function loadUserData() {
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch('/api/auth/me', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            const user = data.data;
+            const name = user.name || user.username || `${user.firstName} ${user.lastName}` || 'Patient';
+            
+            document.getElementById('userName').textContent = name;
+            document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+          }
+        }
+      } catch (error) {
+        console.error('Error loading user data:', error);
+      }
+    }
+
+    // Load dashboard data
+    async function loadDashboardData() {
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch('/api/appointments/my-appointments', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            updateDashboard(data.data);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading dashboard data:', error);
+      }
+    }
+
+    // Update dashboard
+    function updateDashboard(appointments) {
+      const upcoming = appointments.filter(a => a.status === 'confirmed' || a.status === 'pending');
+      const completed = appointments.filter(a => a.status === 'completed');
+      const paid = appointments.filter(a => a.paymentStatus === 'paid');
+      
+      // Update stats
+      document.getElementById('upcomingCount').textContent = upcoming.length;
+      document.getElementById('completedCount').textContent = completed.length;
+      
+      const totalPayments = paid.reduce((sum, a) => sum + (a.amount || 500), 0);
+      document.getElementById('totalPayments').textContent = `KES ${totalPayments.toLocaleString()}`;
+      
+      // Update activity table
+      updateActivityTable(appointments.slice(0, 5));
+    }
+
+    // Update activity table
+    function updateActivityTable(appointments) {
+      const tableBody = document.getElementById('dashboardTableBody');
+      
+      if (appointments.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="4" class="text-center py-4">No recent activity</td></tr>';
+        return;
+      }
+      
+      tableBody.innerHTML = appointments.map(appointment => `
+        <tr>
+          <td>${new Date(appointment.date).toLocaleDateString()}</td>
+          <td>${appointment.type || 'Maternity Admission'}</td>
+          <td><span class="badge status-${appointment.status}">${appointment.status}</span></td>
+          <td><span class="badge status-${appointment.paymentStatus}">${appointment.paymentStatus}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    // Show success message
+    function showSuccess(message) {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = 'alert alert-mamacare-success alert-dismissible fade show';
+      alertDiv.innerHTML = `<i class="fas fa-check-circle me-2"></i>${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+      document.querySelector('main').insertBefore(alertDiv, document.querySelector('main').firstChild);
+      
+      setTimeout(() => {
+        if (alertDiv.parentNode) {
+          alertDiv.remove();
+        }
+      }, 5000);
+    }
+
+    // Show error message
+    function showError(message) {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = 'alert alert-mamacare-danger alert-dismissible fade show';
+      alertDiv.innerHTML = `<i class="fas fa-exclamation-triangle me-2"></i>${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+      document.querySelector('main').insertBefore(alertDiv, document.querySelector('main').firstChild);
+      
+      setTimeout(() => {
+        if (alertDiv.parentNode) {
+          alertDiv.remove();
+        }
+      }, 5000);
+    }
+
+    // Logout functionality
+    document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        if (token) {
+          await fetch('/api/auth/logout', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+        }
+      } catch (error) {
+        console.error('Logout error:', error);
+      }
+      
+      localStorage.removeItem('mamacare_token');
+      localStorage.removeItem('token');
+      window.location.href = '../index.html';
+    });
+
+    // Initialize
+    window.addEventListener('load', () => {
+      if (checkAuth()) {
+        loadUserData();
+        loadDashboardData();
+      }
+    });
+  </script>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

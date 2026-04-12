@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payments - MamaCare V2</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Custom Theme Colors -->
+  <style>
+    :root {
+      --mamacare-primary: #0d9e72;
+      --mamacare-primary-dark: #0a5c45;
+      --mamacare-secondary: #6b7280;
+      --mamacare-success: #10b981;
+      --mamacare-warning: #d97706;
+      --mamacare-danger: #dc2626;
+      --mamacare-light: #f8fafc;
+    }
+    
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--mamacare-light);
+    }
+    
+    .sidebar {
+      background-color: var(--mamacare-primary-dark);
+      min-height: 100vh;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+    
+    .sidebar-logo {
+      color: white;
+      font-weight: 700;
+      font-size: 1.25rem;
+      padding: 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .nav-item {
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+      padding: 0.75rem 1.5rem;
+      display: block;
+      border-radius: 0.5rem;
+      margin: 0.25rem 0.75rem;
+      transition: all 0.3s ease;
+    }
+    
+    .nav-item:hover, .nav-item.active {
+      background-color: rgba(255,255,255,0.15);
+      color: white;
+    }
+    
+    .user-avatar {
+      background-color: var(--mamacare-primary);
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+    
+    .btn-mamacare {
+      background-color: var(--mamacare-primary);
+      border-color: var(--mamacare-primary);
+      color: white;
+    }
+    
+    .btn-mamacare:hover {
+      background-color: var(--mamacare-primary-dark);
+      border-color: var(--mamacare-primary-dark);
+      color: white;
+    }
+    
+    .btn-outline-mamacare {
+      border-color: var(--mamacare-primary);
+      color: var(--mamacare-primary);
+    }
+    
+    .btn-outline-mamacare:hover {
+      background-color: var(--mamacare-primary);
+      border-color: var(--mamacare-primary);
+      color: white;
+    }
+    
+    .card {
+      border: none;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      border-radius: 1rem;
+    }
+    
+    .mpesa-header {
+      background: linear-gradient(135deg, #00d3a9 0%, #00b386 100%);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 1rem 1rem 0 0;
+      text-align: center;
+    }
+    
+    .mpesa-logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    
+    .mpesa-tagline {
+      font-size: 0.875rem;
+      opacity: 0.9;
+    }
+    
+    .payment-status {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.5rem;
+    }
+    
+    .status-icon {
+      width: 60px;
+      height: 60px;
+      background: var(--mamacare-warning);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+    
+    .badge {
+      font-weight: 500;
+    }
+    
+    .status-completed {
+      background-color: #d1fae5;
+      color: #10b981;
+    }
+    
+    .status-pending {
+      background-color: #fef3c7;
+      color: #d97706;
+    }
+    
+    .status-failed {
+      background-color: #fee2e2;
+      color: #dc2626;
+    }
+    
+    .alert-mamacare-success {
+      background-color: #d1fae5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+    
+    .alert-mamacare-danger {
+      background-color: #fee2e2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+    
+    .alert-mamacare-warning {
+      background-color: #fef3c7;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+  </style>
+</head>
+<body>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar -->
+      <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+        <div class="sidebar-logo">
+          <i class="fas fa-heartbeat me-2"></i>MamaCare V2
+        </div>
+        <div class="sidebar-nav">
+          <a href="home.html" class="nav-item">
+            <i class="fas fa-home me-2"></i>Home
+          </a>
+          <a href="patient.html" class="nav-item">
+            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+          </a>
+          <a href="appointments.html" class="nav-item">
+            <i class="fas fa-calendar-check me-2"></i>Appointments
+          </a>
+          <a href="payments.html" class="nav-item active">
+            <i class="fas fa-credit-card me-2"></i>Payments
+          </a>
+          <a href="profile.html" class="nav-item">
+            <i class="fas fa-user me-2"></i>Profile
+          </a>
+          <a href="medical-records.html" class="nav-item">
+            <i class="fas fa-file-medical me-2"></i>Medical Records
+          </a>
+          <a href="#" class="nav-item" id="logoutBtn">
+            <i class="fas fa-sign-out-alt me-2"></i>Logout
+          </a>
+        </div>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+          <h1 class="h2">Payments</h1>
+          <div class="d-flex align-items-center">
+            <div class="user-avatar me-2" id="userAvatar">P</div>
+            <span id="userName" class="text-muted">Patient</span>
+          </div>
+        </div>
+
+        <!-- M-Pesa Payment Card -->
+        <div class="row mb-4">
+          <div class="col-lg-6 mb-3">
+            <div class="card h-100">
+              <div class="mpesa-header">
+                <div class="mpesa-logo">
+                  <i class="fas fa-mobile-alt me-2"></i>M-PESA
+                </div>
+                <div class="mpesa-tagline">The safe way to pay</div>
+              </div>
+              
+              <div class="card-body">
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Appointment Details</label>
+                  <div id="appointmentDetails" class="alert alert-info">
+                    Loading appointment details...
+                  </div>
+                </div>
+                
+                <div class="mb-3">
+                  <label for="mpesaPhone" class="form-label fw-semibold">Phone Number</label>
+                  <input type="tel" class="form-control" id="mpesaPhone" placeholder="07XX XXX XXX" required>
+                  <small class="text-muted">Format: 07XX XXX XXX</small>
+                </div>
+                
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Amount</label>
+                  <div class="d-flex align-items-center">
+                    <span class="h4 text-success me-2">KES</span>
+                    <span id="paymentAmount" class="h4 text-success">500</span>
+                  </div>
+                </div>
+                
+                <button type="button" class="btn btn-mamacare w-100" id="payBtn" onclick="makePayment()">
+                  <i class="fas fa-mobile-alt me-2"></i>
+                  <span id="payButtonText">Pay KES 500 via M-Pesa</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Payment History -->
+          <div class="col-lg-6 mb-3">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title mb-4">
+                  <i class="fas fa-history me-2 text-primary"></i>Payment History
+                </h5>
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Reference</th>
+                      </tr>
+                    </thead>
+                    <tbody id="paymentTableBody">
+                      <tr>
+                        <td colspan="4" class="text-center py-4">Loading payment history...</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Success Message (Hidden by default) -->
+        <div class="card success-card" id="successCard" style="display: none;">
+          <div class="success-content">
+            <div class="success-icon">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <h3>Payment Confirmed!</h3>
+            <p id="successMessage">Your appointment on [date] is now confirmed.</p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Check authentication
+    function checkAuth() {
+      const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+      if (!token) {
+        window.location.href = 'login.html';
+        return false;
+      }
+      return true;
+    }
+
+    // Load user data
+    async function loadUserData() {
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch('/api/auth/me', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            const user = data.data;
+            const name = user.name || user.username || `${user.firstName} ${user.lastName}` || 'Patient';
+            
+            document.getElementById('userName').textContent = name;
+            document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+          }
+        }
+      } catch (error) {
+        console.error('Error loading user data:', error);
+      }
+    }
+
+    // Load appointment details
+    async function loadAppointmentDetails() {
+      const appointmentId = localStorage.getItem('pending_appointment_id');
+      const pendingAmount = localStorage.getItem('pending_amount');
+      
+      // Validate appointmentId is not null, undefined, or 'undefined'
+      if (!appointmentId || appointmentId === 'undefined' || appointmentId === 'null') {
+        document.getElementById('appointmentDetails').innerHTML = 'No appointment selected';
+        document.getElementById('paymentAmount').textContent = 'KES 0';
+        document.getElementById('payButtonText').textContent = 'Pay KES 0 via M-Pesa';
+        return;
+      }
+
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch(`/api/appointments/${appointmentId}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            const appointment = data.data;
+            const appointmentDate = new Date(appointment.date).toLocaleDateString();
+            const amount = pendingAmount || appointment.amount || 500;
+            
+            // Update amount display
+            document.getElementById('paymentAmount').textContent = `KES ${amount}`;
+            document.getElementById('payButtonText').textContent = `Pay KES ${amount} via M-Pesa`;
+            
+            // Update appointment details
+            document.getElementById('appointmentDetails').innerHTML = `
+              <div class="appointment-detail-item">
+                <strong>Type:</strong> ${appointment.type || 'Maternity Admission'}
+              </div>
+              <div class="appointment-detail-item">
+                <strong>Date:</strong> ${appointmentDate}
+              </div>
+              <div class="appointment-detail-item">
+                <strong>Time:</strong> ${appointment.time || '09:00'}
+              </div>
+              <div class="appointment-detail-item">
+                <strong>Status:</strong> <span class="badge status-${appointment.status}">${appointment.status}</span>
+              </div>
+            `;
+          }
+        }
+      } catch (error) {
+        console.error('Error loading appointment details:', error);
+        document.getElementById('appointmentDetails').innerHTML = 'Error loading appointment details';
+      }
+    }
+
+    // Load payment history
+    async function loadPaymentHistory() {
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch('/api/payments/history', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            updatePaymentTable(data.data);
+          }
+        } else {
+          showError('Failed to load payment history');
+        }
+      } catch (error) {
+        console.error('Error loading payment history:', error);
+        showError('Error loading payment history');
+      }
+    }
+
+    // Update payment table
+    function updatePaymentTable(payments) {
+      const tableBody = document.getElementById('paymentTableBody');
+      
+      if (payments.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="5" class="text-center py-4">No payment history found</td></tr>';
+        return;
+      }
+      
+      tableBody.innerHTML = payments.map(payment => `
+        <tr>
+          <td>${new Date(payment.createdAt).toLocaleDateString()}</td>
+          <td>KES ${payment.amount.toLocaleString()}</td>
+          <td>${payment.transactionId || 'N/A'}</td>
+          <td><span class="badge status-${payment.status}">${payment.status}</span></td>
+          <td>${payment.appointmentId ? new Date(payment.appointmentId.date).toLocaleDateString() : 'N/A'}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Make payment
+    async function makePayment() {
+      const phoneNumber = document.getElementById('mpesaPhone').value;
+      const appointmentId = localStorage.getItem('pending_appointment_id');
+      const pendingAmount = localStorage.getItem('pending_amount');
+      
+      // Validate phone number
+      if (!phoneNumber) {
+        showError('Please enter your M-Pesa phone number');
+        return;
+      }
+      
+      if (!phoneNumber.match(/^07\d{8}$/)) {
+        showError('Please enter a valid phone number (format: 07XX XXX XXX)');
+        return;
+      }
+      
+      if (!appointmentId) {
+        showError('No appointment selected. Please book an appointment first.');
+        return;
+      }
+      
+      // Get correct amount
+      const amount = parseInt(pendingAmount) || 500;
+      
+      // Disable button and show loading
+      const payBtn = document.getElementById('payBtn');
+      payBtn.disabled = true;
+      payBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+      
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch('/api/mpesa/stkpush', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            amount: amount,
+            phoneNumber: phoneNumber,
+            appointmentId: appointmentId
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok && data.success) {
+          showSuccess('Payment initiated! Please check your phone for M-Pesa prompt.');
+          
+          // Check payment status after 10 seconds
+          setTimeout(() => {
+            checkPaymentStatus(data.data.transactionId);
+          }, 10000);
+          
+          // Refresh payment history
+          loadPaymentHistory();
+        } else {
+          showError('Payment failed: ' + (data.message || 'Unknown error'));
+        }
+      } catch (error) {
+        console.error('Payment error:', error);
+        showError('Payment failed. Please try again.');
+      }
+      
+      // Re-enable button
+      payBtn.disabled = false;
+      payBtn.innerHTML = '<i class="fas fa-mobile-alt"></i><span id="payButtonText">Pay KES ' + amount + ' via M-Pesa</span>';
+    }
+
+    // Check payment status
+    async function checkPaymentStatus(transactionId) {
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch(`/api/mpesa/query/${transactionId}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok && data.success) {
+          if (data.data.status === 'completed') {
+            // Update appointment status to confirmed
+            const appointmentId = localStorage.getItem('pending_appointment_id');
+            await updateAppointmentStatus(appointmentId, 'confirmed');
+            
+            showPaymentSuccess();
+            loadPaymentHistory();
+            localStorage.removeItem('pending_appointment_id');
+            localStorage.removeItem('pending_amount');
+          }
+        }
+      } catch (error) {
+        console.error('Error checking payment status:', error);
+      }
+    }
+
+    // Update appointment status
+    async function updateAppointmentStatus(appointmentId, status) {
+      // Validate appointmentId before making API call
+      if (!appointmentId || appointmentId === 'undefined' || appointmentId === 'null') {
+        console.error('Invalid appointment ID:', appointmentId);
+        return;
+      }
+      
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch(`/api/appointments/${appointmentId}/status`, {
+          method: 'PATCH',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            status: status,
+            paymentStatus: 'paid'
+          })
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            console.log('Appointment status updated to:', status);
+          }
+        }
+      } catch (error) {
+        console.error('Error updating appointment status:', error);
+      }
+    }
+
+    // Show payment success
+    function showPaymentSuccess() {
+      const appointmentId = localStorage.getItem('pending_appointment_id');
+      let appointmentDate = 'your appointment';
+      
+      // Try to get appointment date
+      if (appointmentId) {
+        try {
+          const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+          fetch(`/api/appointments/${appointmentId}`, {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          }).then(response => response.json())
+            .then(data => {
+              if (data.success) {
+                appointmentDate = new Date(data.data.date).toLocaleDateString();
+                document.getElementById('successMessage').textContent = `Your appointment on ${appointmentDate} is now confirmed and admission has been created.`;
+              }
+            });
+        } catch (error) {
+          console.error('Error getting appointment date:', error);
+        }
+      }
+      
+      document.getElementById('successMessage').textContent = `Your appointment on ${appointmentDate} is now confirmed and admission has been created.`;
+      document.getElementById('successCard').style.display = 'block';
+      
+      // Redirect to admissions page after 3 seconds to complete patient journey
+      setTimeout(() => {
+        window.location.href = 'admissions.html';
+      }, 3000);
+    }
+
+    // Show success message
+    function showSuccess(message) {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = 'alert alert-mamacare-success alert-dismissible fade show';
+      alertDiv.innerHTML = `<i class="fas fa-check-circle me-2"></i>${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+      document.querySelector('main').insertBefore(alertDiv, document.querySelector('main').firstChild);
+      
+      setTimeout(() => {
+        if (alertDiv.parentNode) {
+          alertDiv.remove();
+        }
+      }, 5000);
+    }
+
+    // Show error message
+    function showError(message) {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = 'alert alert-mamacare-danger alert-dismissible fade show';
+      alertDiv.innerHTML = `<i class="fas fa-exclamation-triangle me-2"></i>${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+      document.querySelector('main').insertBefore(alertDiv, document.querySelector('main').firstChild);
+      
+      setTimeout(() => {
+        if (alertDiv.parentNode) {
+          alertDiv.remove();
+        }
+      }, 5000);
+    }
+
+    // Show warning message
+    function showWarning(message) {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = 'alert alert-mamacare-warning alert-dismissible fade show';
+      alertDiv.innerHTML = `<i class="fas fa-exclamation-triangle me-2"></i>${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+      document.querySelector('main').insertBefore(alertDiv, document.querySelector('main').firstChild);
+      
+      setTimeout(() => {
+        if (alertDiv.parentNode) {
+          alertDiv.remove();
+        }
+      }, 5000);
+    }
+
+    // Logout functionality
+    document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        if (token) {
+          await fetch('/api/auth/logout', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+        }
+      } catch (error) {
+        console.error('Logout error:', error);
+      }
+      
+      localStorage.removeItem('mamacare_token');
+      localStorage.removeItem('token');
+      window.location.href = '../index.html';
+    });
+
+    // Initialize
+    window.addEventListener('load', () => {
+      if (checkAuth()) {
+        loadUserData();
+        loadAppointmentDetails();
+        loadPaymentHistory();
+      }
+    });
+  </script>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

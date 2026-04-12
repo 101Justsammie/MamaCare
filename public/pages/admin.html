@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - MamaCare V2 - Umoja Hospital</title>
+  
+  <!-- External Libraries -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  
+  <!-- MamaCare CSS -->
+  <link href="../css/style.css?v=2.0.0" rel="stylesheet">
+</head>
+<body class="dashboard-layout">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <i class="fas fa-hospital"></i>
+      </div>
+      <span>Umoja Hospital</span>
+    </div>
+    
+    <div class="sidebar-menu">
+      <a href="../index.html" class="sidebar-item">
+        <i class="fas fa-home sidebar-item-icon"></i>
+        Home
+      </a>
+      <a href="#dashboard" class="sidebar-item active">
+        <i class="fas fa-tachometer-alt sidebar-item-icon"></i>
+        Dashboard
+      </a>
+      <a href="#users" class="sidebar-item">
+        <i class="fas fa-users sidebar-item-icon"></i>
+        Users
+      </a>
+      <a href="#slots" class="sidebar-item">
+        <i class="fas fa-calendar-alt sidebar-item-icon"></i>
+        Appointment Slots
+      </a>
+      <a href="admissions.html" class="sidebar-item">
+        <i class="fas fa-bed sidebar-item-icon"></i>
+        Admissions
+      </a>
+      <a href="discharge.html" class="sidebar-item">
+        <i class="fas fa-sign-out-alt sidebar-item-icon"></i>
+        Discharge
+      </a>
+      <a href="#payments" class="sidebar-item">
+        <i class="fas fa-money-bill-wave sidebar-item-icon"></i>
+        Payments
+      </a>
+      <a href="#reports" class="sidebar-item">
+        <i class="fas fa-chart-line sidebar-item-icon"></i>
+        Reports
+      </a>
+      <a href="#settings" class="sidebar-item">
+        <i class="fas fa-cogs sidebar-item-icon"></i>
+        System Settings
+      </a>
+      <a href="#" class="sidebar-item" id="logoutBtn">
+        <i class="fas fa-sign-out-alt sidebar-item-icon"></i>
+        Logout
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <button class="btn btn-link sidebar-toggle" id="sidebarToggle">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h1 class="page-title">Admin Dashboard - Umoja Hospital</h1>
+      </div>
+      <div class="top-bar-right">
+        <div class="user-menu">
+          <div class="user-avatar">
+            <i class="fas fa-user-shield"></i>
+          </div>
+          <div class="user-info">
+            <div class="user-name">Admin User</div>
+            <div class="user-role">System Administrator</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard-content">
+      <!-- System Overview -->
+      <section id="dashboard" class="content-section active">
+        <div class="section-header">
+          <h2>System Overview</h2>
+          <p>Umoja Hospital Management System Summary</p>
+        </div>
+        
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-icon primary">
+              <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-number">1,247</div>
+              <div class="stat-label">Total Patients</div>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-card-icon success">
+              <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-number">856</div>
+              <div class="stat-label">Total Bookings</div>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-card-icon warning">
+              <i class="fas fa-money-bill-wave"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-number">KES 2.4M</div>
+              <div class="stat-label">Revenue (M-Pesa)</div>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-card-icon warning">
+              <i class="fas fa-user-plus"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-number" id="walkInCases">0</div>
+              <div class="stat-label">Walk-in Cases</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-icon info">
+              <i class="fas fa-user-md"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-number">24</div>
+              <div class="stat-label">Active Doctors</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mt-4">
+          <div class="col-md-6 mb-3">
+            <div class="card h-100 border-0 shadow-sm">
+              <div class="card-body text-center">
+                <div class="mb-3">
+                  <i class="fas fa-bed fa-3x text-success"></i>
+                </div>
+                <h5 class="card-title">Admit Patient</h5>
+                <p class="card-text text-muted">Register new patient admission</p>
+                <a href="admissions.html" class="btn btn-success w-100">
+                  <i class="fas fa-plus me-2"></i>Admit Patient
+                </a>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-6 mb-3">
+            <div class="card h-100 border-0 shadow-sm">
+              <div class="card-body text-center">
+                <div class="mb-3">
+                  <i class="fas fa-sign-out-alt fa-3x text-danger"></i>
+                </div>
+                <h5 class="card-title">Discharge Patient</h5>
+                <p class="card-text text-muted">Process patient discharge</p>
+                <a href="discharge.html" class="btn btn-danger w-100">
+                  <i class="fas fa-sign-out-alt me-2"></i>Discharge Patient
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- User Management -->
+      <section id="users" class="content-section">
+        <div class="section-header">
+          <h2>User Management</h2>
+          <p>Add/remove users and assign roles</p>
+        </div>
+        
+        <div class="card">
+          <div class="card-header">
+            <div class="row align-items-center">
+              <div class="col">
+                <input type="text" class="form-control" placeholder="Search users..." id="userSearch">
+              </div>
+              <div class="col-auto">
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                  <i class="fas fa-user-plus me-2"></i>Add User
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Added</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Dr. John Smith</td>
+                    <td>john.smith@umoja.com</td>
+                    <td><span class="badge bg-primary">Doctor</span></td>
+                    <td><span class="badge bg-success">Active</span></td>
+                    <td>2024-01-15</td>
+                    <td>
+                      <button class="btn btn-sm btn-outline-primary">Edit</button>
+                      <button class="btn btn-sm btn-outline-danger">Remove</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Sarah Johnson</td>
+                    <td>sarah.j@email.com</td>
+                    <td><span class="badge bg-info">Patient</span></td>
+                    <td><span class="badge bg-success">Active</span></td>
+                    <td>2024-02-20</td>
+                    <td>
+                      <button class="btn btn-sm btn-outline-primary">Edit</button>
+                      <button class="btn btn-sm btn-outline-danger">Remove</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Appointment Slots Management -->
+      <section id="slots" class="content-section">
+        <div class="section-header">
+          <h2>Appointment Slots</h2>
+          <p>Create and manage appointment slots</p>
+        </div>
+        
+        <div class="row">
+          <div class="col-lg-8">
+            <div class="card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>Current Slots</h5>
+                <div class="col-auto">
+                  <select class="form-select form-select-sm" id="appointmentTypeFilter">
+                    <option value="">All Types</option>
+                    <option value="Regular">Regular</option>
+                    <option value="Emergency">Emergency</option>
+                    <option value="Walk-in">Walk-in</option>
+                  </select>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>Doctor</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Dr. John Smith</td>
+                        <td>2024-04-07</td>
+                        <td>9:00 AM - 12:00 PM</td>
+                        <td>3 hours</td>
+                        <td><span class="badge bg-success">Available</span></td>
+                        <td>
+                          <button class="btn btn-sm btn-outline-primary">Edit</button>
+                          <button class="btn btn-sm btn-outline-danger">Cancel</button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-header">
+                <h5>Create Slot</h5>
+              </div>
+              <div class="card-body">
+                <form id="createSlotForm">
+                  <div class="mb-3">
+                    <label class="form-label">Doctor</label>
+                    <select class="form-select" required>
+                      <option value="">Select Doctor</option>
+                      <option>Dr. John Smith</option>
+                      <option>Dr. Mary Davis</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Date</label>
+                    <input type="date" class="form-control" required>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Start Time</label>
+                    <input type="time" class="form-control" required>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">End Time</label>
+                    <input type="time" class="form-control" required>
+                  </div>
+                  <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-plus me-2"></i>Create Slot
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Payment Monitoring -->
+      <section id="payments" class="content-section">
+        <div class="section-header">
+          <h2>Payment Monitoring</h2>
+          <p>View M-Pesa transactions and confirm payments</p>
+        </div>
+        
+        <div class="card">
+          <div class="card-header">
+            <div class="row align-items-center">
+              <div class="col">
+                <h5>M-Pesa Transactions</h5>
+              </div>
+              <div class="col-auto">
+                <div class="btn-group">
+                  <button class="btn btn-outline-primary">Export</button>
+                  <button class="btn btn-primary">Reconcile</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Transaction ID</th>
+                    <th>Phone Number</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>TXN001234567</td>
+                    <td>0712-345-678</td>
+                    <td>KES 1,500</td>
+                    <td>2024-04-06 14:30</td>
+                    <td><span class="badge bg-success">Confirmed</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-outline-primary">View</button>
+                      <button class="btn btn-sm btn-outline-secondary">Receipt</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>TXN001234568</td>
+                    <td>0722-987-654</td>
+                    <td>KES 2,000</td>
+                    <td>2024-04-06 15:45</td>
+                    <td><span class="badge bg-warning">Pending</span></td>
+                    <td>
+                      <button class="btn btn-sm btn-success">Confirm</button>
+                      <button class="btn btn-sm btn-outline-primary">View</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reports -->
+      <section id="reports" class="content-section">
+        <div class="section-header">
+          <h2>Reports</h2>
+          <p>Patient trends, appointment stats, and revenue reports</p>
+        </div>
+        
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="card">
+              <div class="card-header">
+                <h5>Patient Trends</h5>
+              </div>
+              <div class="card-body">
+                <div class="report-summary">
+                  <div class="d-flex justify-content-between mb-3">
+                    <span>New Patients (This Month)</span>
+                    <span class="badge bg-primary">47</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-3">
+                    <span>Returning Patients</span>
+                    <span class="badge bg-success">156</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-3">
+                    <span>Emergency Visits</span>
+                    <span class="badge bg-warning">23</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-3">
+                    <span>Total Visits</span>
+                    <span class="badge bg-info">226</span>
+                  </div>
+                  <div class="d-flex justify-content-between">
+                    <span>Walk-in Cases</span>
+                    <span class="badge bg-warning">12</span>
+                  </div>
+                </div>
+                <button class="btn btn-outline-primary w-100 mt-3">Generate Full Report</button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-lg-6">
+            <div class="card">
+              <div class="card-header">
+                <h5>Revenue Reports</h5>
+              </div>
+              <div class="card-body">
+                <div class="report-summary">
+                  <div class="d-flex justify-content-between mb-3">
+                    <span>Today's Revenue</span>
+                    <span class="badge bg-success">KES 45,000</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-3">
+                    <span>Weekly Revenue</span>
+                    <span class="badge bg-success">KES 285,000</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-3">
+                    <span>Monthly Revenue</span>
+                    <span class="badge bg-success">KES 1.2M</span>
+                  </div>
+                  <div class="d-flex justify-content-between">
+                    <span>Outstanding Payments</span>
+                    <span class="badge bg-warning">KES 85,000</span>
+                  </div>
+                </div>
+                <button class="btn btn-outline-primary w-100 mt-3">Generate Financial Report</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card mt-4">
+          <div class="card-header">
+            <h5>System Control</h5>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-4">
+                <div class="d-grid">
+                  <button class="btn btn-outline-primary mb-2">
+                    <i class="fas fa-bell me-2"></i>Manage Notifications
+                  </button>
+                  <button class="btn btn-outline-secondary mb-2">
+                    <i class="fas fa-cog me-2"></i>System Settings
+                  </button>
+                  <button class="btn btn-outline-info mb-2">
+                    <i class="fas fa-database me-2"></i>Database Backup
+                  </button>
+                </div>
+              </div>
+              <div class="col-md-8">
+                <div class="alert alert-info">
+                  <h6><i class="fas fa-info-circle me-2"></i>System Information</h6>
+                  <div class="row mt-3">
+                    <div class="col-6">
+                      <small>Version: MamaCare V2.0.0</small><br>
+                      <small>Database: MongoDB</small><br>
+                      <small>Payment: M-Pesa Daraja API</small>
+                    </div>
+                    <div class="col-6">
+                      <small>Last Backup: 2024-04-06 02:00</small><br>
+                      <small>Uptime: 15 days</small><br>
+                      <small>Support: admin@umoja.com</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Recent Appointments -->
+      <section id="recentAppointments" class="content-section">
+        <div class="section-header">
+          <h2>Recent Appointments</h2>
+          <p>View and manage all appointments</p>
+        </div>
+        
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>Recent Appointments</h5>
+                <div class="col-auto">
+                  <select class="form-select form-select-sm" id="appointmentTypeFilter">
+                    <option value="">All Types</option>
+                    <option value="Regular">Regular</option>
+                    <option value="Emergency">Emergency</option>
+                    <option value="Walk-in">Walk-in</option>
+                  </select>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>Patient</th>
+                        <th>Provider</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Payment Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="appointmentsTableBody">
+                      <tr>
+                        <td colspan="8" class="text-center text-muted">
+                          <i class="fas fa-spinner fa-spin me-2"></i>Loading appointments...
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Payments -->
+      <section id="payments" class="content-section">
+        <div class="section-header">
+          <h2>Payments</h2>
+          <p>View and manage all payments</p>
+        </div>
+        
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h5>Payment History</h5>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>Transaction ID</th>
+                        <th>Phone Number</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="paymentsTableBody">
+                      <tr>
+                        <td colspan="6" class="text-center text-muted">
+                          <i class="fas fa-spinner fa-spin me-2"></i>Loading payments...
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reports -->
+      <section id="reports" class="content-section">
+        <div class="section-header">
+          <h2>Reports</h2>
+          <p>Generate comprehensive reports</p>
+        </div>
+        
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="card">
+              <div class="card-header">
+                <h5>Reports</h5>
+              </div>
+              <div class="card-body">
+                <div class="report-summary">
+                  <div class="d-flex justify-content-between mb-3">
+                    <span>Walk-in vs Booked</span>
+                    <span class="badge bg-primary">85% Booked</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-3">
+                    <span>Revenue by Type</span>
+                    <span class="badge bg-success">KES 2.1M</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-3">
+                    <span>Walk-in Revenue</span>
+                    <span class="badge bg-warning">KES 450K</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-3">
+                    <span>Admission Rate</span>
+                    <span class="badge bg-info">92%</span>
+                  </div>
+                </div>
+                <button class="btn btn-outline-primary w-100 mt-3">Generate Full Report</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Add User Modal -->
+      <div class="modal fade" id="addUserModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Add New User</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="addUserForm">
+            <div class="mb-3">
+              <label class="form-label">Full Name</label>
+              <input type="text" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Phone</label>
+              <input type="tel" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Role</label>
+              <select class="form-select" required>
+                <option value="">Select Role</option>
+                <option value="patient">Patient</option>
+                <option value="doctor">Doctor</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Password</label>
+              <input type="password" class="form-control" required>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="addUser()">Add User</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/app.js?v=2.0.0"></script>
+  
+  <script>
+    // Admin Dashboard JavaScript
+    document.addEventListener('DOMContentLoaded', function() {
+      // Sidebar toggle
+      const sidebarToggle = document.getElementById('sidebarToggle');
+      const sidebar = document.querySelector('.sidebar');
+      const mainContent = document.querySelector('.main-content');
+      
+      if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', function() {
+          sidebar.classList.toggle('collapsed');
+          mainContent.classList.toggle('expanded');
+        });
+      }
+
+      // Navigation
+      const sidebarItems = document.querySelectorAll('.sidebar-item');
+      const contentSections = document.querySelectorAll('.content-section');
+      
+      sidebarItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+          if (this.id === 'logoutBtn') {
+            e.preventDefault();
+            if (confirm('Are you sure you want to logout?')) {
+              window.location.href = '../pages/login.html';
+            }
+            return;
+          }
+          
+          const target = this.getAttribute('href');
+          if (target && target.startsWith('#')) {
+            e.preventDefault();
+            
+            // Update active states
+            sidebarItems.forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Show corresponding section
+            contentSections.forEach(section => {
+              section.classList.remove('active');
+              if (section.id === target.substring(1)) {
+                section.classList.add('active');
+              }
+            });
+          }
+        });
+      });
+
+      // Load initial data
+      loadDashboardData();
+    });
+
+    // Load dashboard data (single API call)
+    async function loadDashboardData() {
+      try {
+        const token = localStorage.getItem('mamacare_token') || localStorage.getItem('token');
+        const response = await fetch('/api/dashboard/admin', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            const dashboardData = data.data;
+            
+            // Update stats
+            document.getElementById('totalUsers').textContent = dashboardData.stats?.totalUsers || 0;
+            document.getElementById('todayAppointments').textContent = dashboardData.stats?.todayAppointments || 0;
+            document.getElementById('totalRevenue').textContent = dashboardData.stats?.totalRevenue || 0;
+            document.getElementById('activeAdmissions').textContent = dashboardData.stats?.activeAdmissions || 0;
+            document.getElementById('walkInCases').textContent = dashboardData.stats?.walkInCases || 0;
+            
+            // Load appointments
+            if (dashboardData.appointments) {
+              updateAppointmentsTable(dashboardData.appointments);
+            }
+            
+            // Load payments
+            if (dashboardData.payments) {
+              updatePaymentsTable(dashboardData.payments);
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Error loading dashboard data:', error);
+        document.getElementById('appointmentsTableBody').innerHTML = '<tr><td colspan="6" class="text-center text-danger">Failed to load dashboard</td></tr>';
+        document.getElementById('paymentsTableBody').innerHTML = '<tr><td colspan="6" class="text-center text-danger">Failed to load dashboard</td></tr>';
+      }
+    }
+
+    // Update appointments table
+    function updateAppointmentsTable(appointments) {
+      const tableBody = document.getElementById('appointmentsTableBody');
+      
+      if (!appointments || appointments.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No appointments found</td></tr>';
+        return;
+      }
+      
+      tableBody.innerHTML = appointments.map(appointment => {
+        const typeClass = appointment.type === 'Emergency' ? 'bg-danger' : 
+                         appointment.type === 'Walk-in' ? 'bg-warning' : 'bg-primary';
+        const typeBadge = `<span class="badge ${typeClass}">${appointment.type || 'Regular'}</span>`;
+        
+        return `
+        <tr>
+          <td>${appointment.patientId?.firstName || 'N/A'} ${appointment.patientId?.lastName || ''}</td>
+          <td>${appointment.providerId?.firstName || 'N/A'} ${appointment.providerId?.lastName || ''}</td>
+          <td>${new Date(appointment.date).toLocaleDateString()}</td>
+          <td>${appointment.time || 'N/A'}</td>
+          <td>${typeBadge}</td>
+          <td><span class="badge status-${appointment.status || 'pending'}">${appointment.status || 'Pending'}</span></td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary">View Details</button>
+          </td>
+        </tr>
+        `;
+      }).join('');
+    }
+
+    // Update payments table
+    function updatePaymentsTable(payments) {
+      const tableBody = document.getElementById('paymentsTableBody');
+      
+      if (!payments || payments.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No payments found</td></tr>';
+        return;
+      }
+      
+      tableBody.innerHTML = payments.map(payment => {
+        // Check if this is a walk-in payment (status pending for walk-ins)
+        const isWalkInPayment = payment.appointmentId?.isWalkIn && payment.status === 'pending';
+        
+        return `
+        <tr>
+          <td>${payment.transactionId || 'N/A'}</td>
+          <td>${payment.patientId?.phoneNumber || 'N/A'}</td>
+          <td>KES ${(payment.amount || 0).toLocaleString()}</td>
+          <td>${new Date(payment.date).toLocaleDateString()}</td>
+          <td>
+            <span class="badge ${payment.status === 'completed' ? 'bg-success' : 'bg-warning'}">
+              ${payment.status || 'Pending'}
+            </span>
+          </td>
+          <td>
+            <button class="btn btn-sm ${payment.status === 'completed' ? 'btn-outline-secondary' : 'btn-success'}">
+              ${payment.status === 'completed' ? 'Receipt' : 'Confirm'}
+            </button>
+          </td>
+        </tr>
+        `;
+      }).join('');
+    }
+
+    // Filter appointments
+    document.getElementById('appointmentTypeFilter').addEventListener('change', function() {
+      const filter = this.value;
+      // In a real implementation, this would trigger a new API call
+      // For now, we'll just reload the page
+      loadAppointments();
+    });  
+
+      // Create Slot Form
+      const createSlotForm = document.getElementById('createSlotForm');
+      if (createSlotForm) {
+        createSlotForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          alert('Appointment slot created successfully!');
+          this.reset();
+        });
+      }
+
+      // Add User Function
+      window.addUser = function() {
+        const form = document.getElementById('addUserForm');
+        if (form.checkValidity()) {
+          alert('User added successfully!');
+          bootstrap.Modal.getInstance(document.getElementById('addUserModal')).hide();
+          form.reset();
+        }
+      };
+    });
+  </script>
+</body>
+</html>

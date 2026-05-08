@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Admissions - MamaCare</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- External Libraries -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    
+    <!-- MamaCare Unified CSS -->
+    <link href="../../css/main-consolidated.css?v=2.2" rel="stylesheet">
+    <!-- CACHE_BUST_1714975400 -->
+    
+    <!-- Core API Service -->
+    <script src="../../js/api.js"></script>
+    
+    <!-- Authentication Service -->
+    <script src="../../js/authService.js"></script>
+    
+    <!-- Custom Page Styles -->
+    <style>
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: var(--space-md);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: var(--text-base);
+        }
+        
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: var(--space-2xl);
+        }
+        
+        .content-header {
+            margin-bottom: var(--space-2xl);
+        }
+        
+        .content-header h1 {
+            font-size: var(--text-3xl);
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: var(--space-sm);
+            font-family: 'DM Serif Display', Georgia, serif;
+        }
+        
+        .content-header p {
+            color: var(--text-muted);
+            font-size: var(--text-lg);
+        }
+        
+        /* Card Styles */
+        .card {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+        }
+        
+        .card-header {
+            padding: var(--space-xl);
+            border-bottom: 1px solid var(--border-light);
+            background: var(--background);
+        }
+        
+        .card-header h2 {
+            font-size: var(--text-xl);
+            font-weight: 600;
+            color: var(--text-dark);
+            margin: 0;
+        }
+        
+        .card-body {
+            padding: var(--space-2xl);
+        }
+        
+        /* Status Banner */
+        .status-banner {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            padding: var(--space-md) var(--space-lg);
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            display: none;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+        
+        .status-banner.success {
+            background: var(--success-color);
+            color: white;
+        }
+        
+        .status-banner.error {
+            background: var(--error-color);
+            color: white;
+        }
+        
+        .status-banner.info {
+            background: var(--info-color);
+            color: white;
+        }
+        
+        /* Bed Availability Section */
+        .bed-availability {
+            background: var(--primary-light);
+            border: 1px solid var(--primary-color);
+            border-radius: var(--radius-md);
+            padding: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+        
+        .bed-availability h3 {
+            color: var(--primary-color);
+            margin-bottom: var(--space-md);
+            font-size: var(--text-lg);
+        }
+        
+        .bed-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: var(--space-md);
+        }
+        
+        .bed-item {
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .bed-item.available {
+            border-color: var(--success-color);
+            background: #d4edda;
+        }
+        
+        .bed-item.occupied {
+            border-color: var(--error-color);
+            background: #f8d7da;
+        }
+        
+        .bed-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        /* Filter Section */
+        .filter-section {
+            background: var(--background);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+        
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-md);
+        }
+        
+        /* Admissions Table */
+        .table-responsive {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-light);
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+        
+        .admissions-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        
+        .admissions-table th {
+            background: var(--background);
+            padding: var(--space-lg);
+            font-weight: 600;
+            color: var(--text-dark);
+            border-bottom: 2px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .admissions-table td {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: middle;
+        }
+        
+        .admissions-table tr:hover {
+            background: #f8fafc;
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+        
+        .status-badge.admitted { background: #dcfce7; color: #166534; }
+        .status-badge.pending { background: #fef3c7; color: #92400e; }
+        .status-badge.discharged { background: #fee2e2; color: #991b1b; }
+        
+        /* Action Buttons */
+        .btn-action {
+            padding: 6px 12px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 4px;
+        }
+        
+        .btn-action.view {
+            background: var(--info-color);
+            color: white;
+        }
+        
+        .btn-action.view:hover {
+            background: #138496;
+        }
+        
+        .btn-action.delete {
+            background: var(--error-color);
+            color: white;
+        }
+        
+        .btn-action.delete:hover {
+            background: #c82333;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: var(--space-lg);
+            }
+            
+            .bed-grid {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+            
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .admissions-table {
+                font-size: 14px;
+            }
+            
+            .admissions-table th,
+            .admissions-table td {
+                padding: var(--space-sm);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Container (Sidebar will be loaded dynamically) -->
+        <div id="sidebarContainer" data-sidebar-type="doctor"></div>
+        <script src="../assets/modern-sidebar.js"></script>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-header">
+                <h1>Patient Admissions</h1>
+                <p>Manage patient admissions and bed availability</p>
+            </div>
+            
+            <!-- Status Banner -->
+            <div id="statusBanner" class="status-banner">
+                <i class="fas fa-info-circle"></i>
+                <span id="bannerMessage"></span>
+            </div>
+            
+            <!-- Bed Availability Section -->
+            <div class="bed-availability">
+                <h3><i class="fas fa-bed"></i> Bed Availability</h3>
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label for="wardAvailability">Select Ward:</label>
+                        <select id="wardAvailability" class="form-control" onchange="checkBedAvailability()">
+                            <option value="">All Wards</option>
+                            <option value="A">Ward A</option>
+                            <option value="B">Ward B</option>
+                            <option value="C">Ward C</option>
+                            <option value="D">Ward D</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="bedAvailabilityStatus" style="display: none;">
+                    <div id="bedAvailabilityContent"></div>
+                </div>
+            </div>
+            
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <h3><i class="fas fa-filter"></i> Filter Admissions</h3>
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label for="wardFilter">Ward:</label>
+                        <select id="wardFilter" class="form-control">
+                            <option value="">All Wards</option>
+                            <option value="A">Ward A</option>
+                            <option value="B">Ward B</option>
+                            <option value="C">Ward C</option>
+                            <option value="D">Ward D</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="statusFilter">Status:</label>
+                        <select id="statusFilter" class="form-control">
+                            <option value="">All Status</option>
+                            <option value="admitted">Admitted</option>
+                            <option value="pending">Pending</option>
+                            <option value="discharged">Discharged</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="dateFilter">Date:</label>
+                        <input type="date" id="dateFilter" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-primary" onclick="applyFilters()">
+                            <i class="fas fa-search"></i>
+                            Apply Filters
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Admissions Table -->
+            <div class="table-responsive" id="admissionsTableContainer">
+                <table class="admissions-table" id="admissionsTable" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Patient Info</th>
+                            <th>Contact</th>
+                            <th>Admission Details</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admissionsBody">
+                        <!-- Loaded via JS -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Loading State -->
+            <div id="loadingState" class="text-center py-4">
+                <i class="fas fa-spinner fa-spin me-2"></i>
+                Loading admissions...
+            </div>
+            
+            <!-- Empty State -->
+            <div id="emptyState" class="text-center py-4" style="display: none;">
+                <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                <p class="text-muted">No admissions found</p>
+            </div>
+            
+            <!-- Patient Details Modal -->
+            <div class="modal fade" id="patientDetailsModal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Patient Details</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body" id="patientDetailsBody">
+                            <!-- Loaded via JS -->
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-success" onclick="window.location.href='discharge.html'">Discharge</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Check user authentication
+        function checkAuth() {
+            if (!auth.isAuthenticated()) {
+                auth.redirectByRole();
+                return null;
+            }
+            return auth.getCurrentUser();
+        }
+
+        // Show status banner
+        function showStatusBanner(message, type = 'info') {
+            const banner = document.getElementById('statusBanner');
+            const bannerMessage = document.getElementById('bannerMessage');
+            
+            if (banner && bannerMessage) {
+                banner.className = `status-banner ${type}`;
+                bannerMessage.textContent = message;
+                banner.style.display = 'flex';
+                
+                setTimeout(() => {
+                    banner.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        // Load admissions
+        async function loadAdmissions() {
+            try {
+                if (!auth.isAuthenticated()) return auth.redirectByRole('doctor');
+
+                const loadingState = document.getElementById('loadingState');
+                const emptyState = document.getElementById('emptyState');
+                const admissionsTable = document.getElementById('admissionsTable');
+
+                loadingState.style.display = 'block';
+                admissionsTable.style.display = 'none';
+                emptyState.style.display = 'none';
+
+                const response = await fetch('/api/admissions/all', {
+                    headers: auth.getAuthHeaders()
+                });
+                
+                const data = await response.json();
+                
+                loadingState.style.display = 'none';
+
+                if (data.success && data.admissions && data.admissions.length > 0) {
+                    displayAdmissions(data.admissions);
+                } else {
+                    emptyState.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading admissions:', error);
+                showStatusBanner('Error loading admissions: ' + error.message, 'error');
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('emptyState').style.display = 'block';
+            }
+        }
+
+        let currentAdmissions = [];
+
+        // Display admissions
+        function displayAdmissions(admissions) {
+            currentAdmissions = admissions;
+            const admissionsTable = document.getElementById('admissionsTable');
+            const admissionsBody = document.getElementById('admissionsBody');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (!admissions || admissions.length === 0) {
+                admissionsTable.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            admissionsTable.style.display = 'table';
+            emptyState.style.display = 'none';
+            
+            admissionsBody.innerHTML = admissions.map(admission => `
+                <tr>
+                    <td>
+                        <div class="fw-bold text-primary" style="font-family: 'DM Serif Display', serif;">${admission.patient_name || 'Unknown Patient'}</div>
+                        <div class="text-muted small">REF: ${admission.admission_id || 'N/A'}</div>
+                    </td>
+                    <td>
+                        <div><i class="fas fa-phone small text-muted"></i> ${admission.phone_number || 'N/A'}</div>
+                        <div class="text-muted small text-capitalize"><i class="fas fa-user-tag"></i> ${admission.patient_type || 'normal'}</div>
+                    </td>
+                    <td>
+                        <div><i class="fas fa-hospital small text-muted"></i> W${admission.ward_number || '?'}/B${admission.bed_number || '?'}</div>
+                        <div class="text-muted small"><i class="fas fa-calendar-alt"></i> ${formatDate(admission.admission_date)}</div>
+                    </td>
+                    <td>
+                        <span class="${admission.payment_status === 'paid' ? 'text-success' : 'text-warning'} fw-bold small">
+                            <i class="fas ${admission.payment_status === 'paid' ? 'fa-check-circle' : 'fa-clock'}"></i> 
+                            ${admission.payment_status === 'paid' ? 'PAID' : 'PENDING'}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-badge ${admission.status || 'admitted'}">${admission.status || 'admitted'}</span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="viewPatientDetails('${admission.patient_id}')" data-bs-toggle="modal" data-bs-target="#patientDetailsModal">
+                            <i class="fas fa-eye"></i> Details
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        // View patient details
+        async function viewPatientDetails(patientId) {
+            const patient = currentAdmissions.find(a => a.patient_id === patientId);
+            const modalBody = document.getElementById('patientDetailsBody');
+            
+            if (!patient) {
+                modalBody.innerHTML = '<p class="text-danger">Patient details not found.</p>';
+                return;
+            }
+            
+            // Basic details from admission record
+            modalBody.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <h6 class="text-muted border-bottom pb-2">Personal Information</h6>
+                        <p class="mb-1"><strong>Name:</strong> ${patient.patient_name || 'N/A'}</p>
+                        <p class="mb-1"><strong>Phone:</strong> ${patient.phone_number || 'N/A'}</p>
+                        <p class="mb-1"><strong>Patient Type:</strong> <span class="text-capitalize">${patient.patient_type || 'normal'}</span></p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <h6 class="text-muted border-bottom pb-2">Admission Information</h6>
+                        <p class="mb-1"><strong>Admission ID:</strong> ${patient.admission_id || 'N/A'}</p>
+                        <p class="mb-1"><strong>Ward/Bed:</strong> W${patient.ward_number || '?'}/B${patient.bed_number || '?'}</p>
+                        <p class="mb-1"><strong>Delivery Type:</strong> ${patient.delivery_type || 'Normal'}</p>
+                        <p class="mb-1"><strong>Date:</strong> ${formatDate(patient.admission_date)}</p>
+                        <p class="mb-1"><strong>Status:</strong> <span class="status-badge ${patient.status || 'admitted'}">${patient.status || 'admitted'}</span></p>
+                    </div>
+                </div>
+                <div id="extendedDetailsLoading" class="text-center py-2"><i class="fas fa-spinner fa-spin"></i> Loading extended details...</div>
+            `;
+            
+            // Try to fetch more detailed info if api/doctor/patients exists
+            try {
+                const response = await fetch('/api/doctor/patients', {
+                    headers: auth.getAuthHeaders()
+                });
+                const data = await response.json();
+                document.getElementById('extendedDetailsLoading').style.display = 'none';
+                
+                if (data.success && data.patients) {
+                    const extraDetails = data.patients.find(p => p.user_id === patientId || p._id === patientId);
+                    if (extraDetails) {
+                        modalBody.innerHTML += `
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <h6 class="text-muted border-bottom pb-2">Extended Profile</h6>
+                                </div>
+                                <div class="col-md-6">
+                                    <p class="mb-1"><strong>ID Number:</strong> ${extraDetails.id_number || 'N/A'}</p>
+                                    <p class="mb-1"><strong>Email:</strong> ${extraDetails.email || 'N/A'}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p class="mb-1"><strong>Registered On:</strong> ${formatDate(extraDetails.created_at)}</p>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        modalBody.innerHTML += `<div class="text-muted small mt-2">No extended profile found.</div>`;
+                    }
+                }
+            } catch (err) {
+                console.error('Could not fetch extra patient details', err);
+                document.getElementById('extendedDetailsLoading').innerHTML = '<span class="text-danger small">Failed to load extended details.</span>';
+            }
+        }
+
+        // Apply filters
+        function applyFilters() {
+            loadAdmissions();
+        }
+
+        // Check bed availability
+        async function checkBedAvailability() {
+            const wardSelect = document.getElementById('wardAvailability');
+            const availabilityStatus = document.getElementById('bedAvailabilityStatus');
+            const availabilityContent = document.getElementById('bedAvailabilityContent');
+            
+            if (!wardSelect || !wardSelect.value) {
+                if (availabilityStatus) availabilityStatus.style.display = 'none';
+                return;
+            }
+            
+            try {
+                if (!auth.isAuthenticated()) return auth.redirectByRole('doctor');
+
+                availabilityStatus.style.display = 'block';
+                availabilityContent.innerHTML = '<div class="text-center p-3"><i class="fas fa-spinner fa-spin"></i> Checking beds...</div>';
+                
+                const response = await fetch(`/api/beds/availability/${wardSelect.value}`, {
+                    headers: auth.getAuthHeaders()
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const beds = data.beds || [];
+                    if (beds.length === 0) {
+                        availabilityContent.innerHTML = '<div class="alert alert-warning m-0">No beds found in this ward.</div>';
+                    } else {
+                        availabilityContent.innerHTML = `
+                            <div class="bed-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px;">
+                                ${beds.map(bed => `
+                                    <div class="bed-item p-2 text-center rounded border ${bed.status === 'available' ? 'border-success bg-success-subtle' : 'border-danger bg-danger-subtle'}" style="font-size: 0.8rem;">
+                                        <div class="fw-bold">Bed ${bed.bed_number}</div>
+                                        <div class="text-capitalize" style="font-size: 0.7rem;">${bed.status}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    }
+                }
+            } catch (error) {
+                console.error('Bed availability error:', error);
+                availabilityContent.innerHTML = '<div class="alert alert-danger m-0">Error checking beds.</div>';
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            if (auth.isAuthenticated() && auth.getCurrentUser().role === 'doctor') {
+                loadAdmissions();
+            } else {
+                auth.redirectByRole();
+            }
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

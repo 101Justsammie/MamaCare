@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - MamaCare</title>
+    
+    <!-- External Libraries -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- MamaCare Unified CSS -->
+    <link href="../../css/main-consolidated.css?v=2.2" rel="stylesheet">
+    
+    <!-- Core API Service -->
+    <script src="../../js/api.js"></script>
+    
+    <!-- Authentication Service -->
+    <script src="../../js/authService.js"></script>
+    
+    <!-- Custom Page Styles -->
+    <style>
+        /* Admin Dashboard Enhancements */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-xl);
+            margin-bottom: var(--space-xl);
+        }
+        
+        .stats-table-container {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--sage-200);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .stats-table th {
+            background: var(--background);
+            padding: var(--space-md) var(--space-lg);
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-dark);
+            border-bottom: 2px solid var(--sage-200);
+        }
+        
+        .stats-table td {
+            padding: var(--space-md) var(--space-lg);
+            border-bottom: 1px solid var(--sage-100);
+            color: var(--text-secondary);
+            vertical-align: middle;
+        }
+        
+        .stats-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .stats-table td strong {
+            color: var(--text-dark);
+            font-size: 1.1rem;
+        }
+        
+        .stat-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: var(--space-sm);
+        }
+        
+        .stat-icon.primary { background: var(--teal-light); color: var(--teal-brand); }
+        .stat-icon.success { background: #dcfce7; color: #166534; }
+        .stat-icon.info { background: #e0f2fe; color: #0369a1; }
+        .stat-icon.warning { background: #fef3c7; color: #92400e; }
+        .stat-icon.danger { background: #fee2e2; color: #991b1b; }
+        
+        .recent-activity {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            border: 1px solid var(--sage-200);
+            box-shadow: var(--shadow-sm);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md) 0;
+            border-bottom: 1px solid var(--sage-100);
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        
+        .activity-details {
+            flex: 1;
+        }
+        
+        .activity-text {
+            font-weight: 600;
+            color: var(--dark-text);
+            font-size: var(--text-sm);
+        }
+        
+        .activity-time {
+            font-size: var(--text-xs);
+            color: var(--text-muted);
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Container (Sidebar will be loaded dynamically) -->
+        <div id="sidebarContainer" data-sidebar-type="admin"></div>
+        <script src="../assets/modern-sidebar.js"></script>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="header-content">
+                    <div class="welcome-section">
+                        <h1>Welcome back, <span id="adminName">Administrator</span></h1>
+                        <p>Here's your system overview and administrative tools</p>
+                    </div>
+                    <div class="user-info-header">
+                        <div class="user-avatar-header" id="userAvatar">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <div class="user-details">
+                            <span id="userFullName">Admin User</span>
+                            <span class="user-role">System Administrator</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Content Body -->
+            <div class="content-body">
+                <div class="dashboard-layout">
+                    <!-- Dashboard Stats Table -->
+                    <div class="stats-table-container">
+                        <div class="card-header p-4 border-bottom">
+                            <h5 class="m-0 text-dark fw-bold" style="font-family: 'DM Serif Display', serif;">System Overview</h5>
+                        </div>
+                        <div style="flex: 1; overflow-y: auto;">
+                            <table class="stats-table">
+                                <tbody>
+                                    <tr>
+                                        <td><div class="stat-icon primary"><i class="fas fa-users"></i></div> Total Patients</td>
+                                        <td class="text-end"><strong id="totalPatients">0</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><div class="stat-icon success"><i class="fas fa-bed"></i></div> Active Admissions</td>
+                                        <td class="text-end"><strong id="activeAdmissions">0</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><div class="stat-icon info"><i class="fas fa-bed"></i></div> Available Beds</td>
+                                        <td class="text-end"><strong id="availableBeds">0</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><div class="stat-icon warning"><i class="fas fa-bed"></i></div> Occupied Beds</td>
+                                        <td class="text-end"><strong id="occupiedBeds">0</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><div class="stat-icon success"><i class="fas fa-money-bill-wave"></i></div> Total Revenue</td>
+                                        <td class="text-end"><strong id="totalRevenue">KES 0</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><div class="stat-icon primary"><i class="fas fa-mobile-alt"></i></div> Today's Transactions</td>
+                                        <td class="text-end"><strong id="todayTransactions">0</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><div class="stat-icon danger"><i class="fas fa-user-plus"></i></div> Emergency Walk-ins</td>
+                                        <td class="text-end"><strong id="emergencyWalkins">0</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><div class="stat-icon info"><i class="fas fa-door-open"></i></div> Discharged Today</td>
+                                        <td class="text-end"><strong id="dischargedToday">0</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Activity -->
+                    <div class="recent-activity">
+                        <div class="card-header pb-3 border-bottom mb-3 d-flex justify-content-between align-items-center">
+                            <h5 class="m-0 text-dark fw-bold" style="font-family: 'DM Serif Display', serif;">Recent Activity</h5>
+                            <i class="fas fa-history text-muted"></i>
+                        </div>
+                        <div id="recentActivity" style="flex: 1; overflow-y: auto;">
+                            <div class="loading text-center p-4">
+                                <i class="fas fa-spinner fa-spin text-primary fs-3"></i>
+                                <p class="mt-2 text-muted">Loading recent activity...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Toggle Sidebar
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.classList.toggle('active');
+        }
+        
+        // Load Admin Dashboard
+        async function loadAdminDashboard() {
+            try {
+                // Check authentication using auth service
+                if (!auth.isAuthenticated()) {
+                    auth.redirectByRole('admin');
+                    return;
+                }
+                
+                const user = auth.getCurrentUser();
+
+                // Update user info
+                document.getElementById('adminName').textContent = user.first_name || 'Admin';
+                document.getElementById('userFullName').textContent = user.full_name || 'Administrator';
+
+                // Fetch dashboard stats
+                const response = await fetch('/api/admin/stats', {
+                    headers: auth.getAuthHeaders()
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    const stats = data.stats || {};
+                    // Update stats with real data - read from data.stats
+                    document.getElementById('totalPatients').textContent = stats.total_patients || 0;
+                    document.getElementById('activeAdmissions').textContent = stats.active_admissions || 0;
+                    document.getElementById('availableBeds').textContent = stats.available_beds || 0;
+                    document.getElementById('occupiedBeds').textContent = stats.occupied_beds || 0;
+                    document.getElementById('totalRevenue').textContent = `KES ${stats.total_revenue || 0}`;
+                    document.getElementById('todayTransactions').textContent = stats.today_transactions || 0;
+                    document.getElementById('emergencyWalkins').textContent = stats.emergency_walkins || 0;
+                    document.getElementById('dischargedToday').textContent = stats.discharged_today || 0;
+                    
+                    // Auto-refresh every 30 seconds for live data
+                    setTimeout(() => loadAdminDashboard(), 30000);
+                } else {
+                    throw new Error(data.message || 'Failed to load dashboard data');
+                }
+                
+                // Load recent activity (will be replaced with real data from API)
+                loadRecentActivity(user.token);
+            } catch (error) {
+                console.error('Dashboard loading error:', error);
+                // Show error state
+                document.getElementById('totalPatients').textContent = 'Error';
+                document.getElementById('activeAdmissions').textContent = 'Error';
+                document.getElementById('availableBeds').textContent = 'Error';
+                document.getElementById('occupiedBeds').textContent = 'Error';
+                document.getElementById('totalRevenue').textContent = 'Error';
+                document.getElementById('todayTransactions').textContent = 'Error';
+                document.getElementById('emergencyWalkins').textContent = 'Error';
+                document.getElementById('dischargedToday').textContent = 'Error';
+                
+                const recentActivityDiv = document.getElementById('recentActivity');
+                if (recentActivityDiv) {
+                    recentActivityDiv.innerHTML = '<div class="loading"><i class="fas fa-exclamation-circle"></i><p>Failed to load activity</p></div>';
+                }
+            }
+        }
+        
+        // Load recent activity from API
+        async function loadRecentActivity() {
+            try {
+                const response = await fetch('/api/admin/transactions', {
+                    headers: auth.getAuthHeaders()
+                });
+                const data = await response.json();
+                
+                const recentActivityDiv = document.getElementById('recentActivity');
+                if (!recentActivityDiv) return;
+                
+                if (data.success && data.transactions && data.transactions.length > 0) {
+                    recentActivityDiv.innerHTML = data.transactions.slice(0, 5).map(tx => {
+                        const statusIcon = tx.status === 'completed' ? 'fa-check-circle' : 
+                                          tx.status === 'failed' ? 'fa-times-circle' : 'fa-clock';
+                        const statusColor = tx.status === 'completed' ? 'var(--mamacare-success)' : 
+                                           tx.status === 'failed' ? 'var(--mamacare-danger)' : 'var(--mamacare-warning)';
+                        const timeAgo = getTimeAgo(new Date(tx.created_at));
+                        return `
+                        <div class="activity-item">
+                            <div class="activity-icon" style="background: ${statusColor}20; color: ${statusColor}">
+                                <i class="fas ${statusIcon}"></i>
+                            </div>
+                            <div class="activity-details">
+                                <div class="activity-text">${tx.transaction_type || 'Payment'} - KES ${tx.amount} (${tx.status})</div>
+                                <div class="activity-time">${timeAgo}</div>
+                            </div>
+                        </div>
+                        `;
+                    }).join('');
+                } else {
+                    recentActivityDiv.innerHTML = '<div class="loading"><i class="fas fa-info-circle"></i><p>No recent activity</p></div>';
+                }
+            } catch (error) {
+                console.error('Recent activity error:', error);
+                const recentActivityDiv = document.getElementById('recentActivity');
+                if (recentActivityDiv) {
+                    recentActivityDiv.innerHTML = '<div class="loading"><i class="fas fa-exclamation-circle"></i><p>Failed to load activity</p></div>';
+                }
+            }
+        }
+        
+        // Helper function to format time ago
+        function getTimeAgo(date) {
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins} min${diffMins > 1 ? 's' : ''} ago`;
+            if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+            return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+        }
+        
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                auth.logout();
+            }
+        }
+        
+        // Load dashboard when page loads
+        document.addEventListener('DOMContentLoaded', async function() {
+            if (!auth.isAuthenticated()) {
+                auth.redirectByRole('admin');
+                return;
+            }
+            
+            const user = auth.getCurrentUser();
+            document.getElementById('userFullName').textContent = user.full_name || 'Administrator';
+            const initials = (user.full_name || 'A').split(' ').map(n => n[0]).join('').toUpperCase();
+            document.getElementById('userAvatar').textContent = initials;
+            
+            // Dashboard data is loaded by loadAdminDashboard()
+            loadAdminDashboard();
+        });
+    </script>
+</body>
+</html>

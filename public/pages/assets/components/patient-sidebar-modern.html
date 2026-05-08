@@ -1,0 +1,77 @@
+<!-- Mobile Overlay -->
+<div class="mobile-overlay" onclick="ModernSidebar.close()"></div>
+
+<!-- Mobile Menu Toggle -->
+<button class="mobile-menu-toggle" onclick="ModernSidebar.toggle()">
+    <i class="fas fa-bars"></i>
+</button>
+
+<!-- Modern Patient Sidebar -->
+<aside class="modern-sidebar">
+    <!-- Sidebar Header -->
+    <div class="sidebar-header">
+        <div class="brand-container">
+            <div class="brand-logo">
+                <i class="fas fa-heartbeat"></i>
+            </div>
+            <div class="brand-text">
+                <h1>MamaCare</h1>
+                <p>Umoja Hospital</p>
+            </div>
+        </div>
+        <div class="portal-badge">
+            <i class="fas fa-user"></i>
+            <span>Patient Portal</span>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+        <div class="nav-item">
+            <a href="my-appointments.html" class="nav-link">
+                <i class="fas fa-calendar-check"></i>
+                <span>My Appointments</span>
+            </a>
+        </div>
+        <div class="nav-item">
+            <a href="book-appointment.html" class="nav-link">
+                <i class="fas fa-calendar-plus"></i>
+                <span>Book Appointment</span>
+            </a>
+        </div>
+        <div class="nav-item">
+            <a href="admission-status.html" class="nav-link">
+                <i class="fas fa-bed"></i>
+                <span>Admission Status</span>
+            </a>
+        </div>
+        <div class="nav-item">
+            <a href="discharge-records.html" class="nav-link">
+                <i class="fas fa-file-medical-alt"></i>
+                <span>Discharge Records</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+        <a href="#" class="logout-button" onclick="logout(); return false;">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+        </a>
+    </div>
+</aside>
+
+<script>
+    function logout() {
+        if (confirm('Are you sure you want to logout?')) {
+            if (window.auth && typeof window.auth.logout === 'function') {
+                window.auth.logout();
+            } else {
+                localStorage.removeItem('mamacare_user');
+                sessionStorage.removeItem('mamacare_user');
+                window.location.href = '/home.html';
+            }
+        }
+    }
+</script>

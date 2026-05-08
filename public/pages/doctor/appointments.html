@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Appointments - MamaCare</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- External Libraries -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    
+    <!-- MamaCare Unified CSS -->
+    <link href="../../css/main-consolidated.css?v=2.2" rel="stylesheet">
+    
+    <!-- Core API Service -->
+    <script src="../../js/api.js"></script>
+    <!-- Authentication Service -->
+    <script src="../../js/authService.js"></script>
+    
+    <style>
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: var(--space-2xl);
+            background: var(--background);
+            min-height: 100vh;
+        }
+        
+        .content-header {
+            margin-bottom: var(--space-2xl);
+        }
+        
+        .content-header h1 {
+            font-size: var(--text-3xl);
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: var(--space-sm);
+            font-family: 'DM Serif Display', Georgia, serif;
+        }
+        
+        .content-header p {
+            color: var(--text-muted);
+            font-size: var(--text-lg);
+        }
+
+        /* Table Card */
+        .table-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+            margin-bottom: var(--space-2xl);
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            max-height: 70vh;
+        }
+
+        .mamacare-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .mamacare-table th {
+            background: var(--background);
+            padding: var(--space-lg);
+            font-weight: 600;
+            color: var(--text-dark);
+            border-bottom: 2px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .mamacare-table td {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-dark);
+        }
+
+        .mamacare-table tr:hover {
+            background-color: var(--primary-light);
+        }
+
+        /* Status Badge */
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .status-badge.confirmed { background: #dcfce7; color: #166534; }
+        .status-badge.pending { background: #fef9c3; color: #854d0e; }
+        .status-badge.cancelled { background: #fee2e2; color: #991b1b; }
+        .status-badge.completed { background: #dbeafe; color: #1e40af; }
+
+        /* Status Banner */
+        .status-banner {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow-lg);
+        }
+        .status-banner.success { background: #10b981; color: white; }
+        .status-banner.error { background: #ef4444; color: white; }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                margin-left: 0;
+                padding: var(--space-lg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Container -->
+        <div id="sidebarContainer" data-sidebar-type="doctor"></div>
+        <script src="../assets/modern-sidebar.js"></script>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-header">
+                <h1>Patient Appointments</h1>
+                <p>Manage and track patient visits</p>
+            </div>
+            
+            <!-- Status Banner -->
+            <div id="statusBanner" class="status-banner">
+                <i class="fas fa-info-circle"></i>
+                <span id="bannerMessage"></span>
+            </div>
+            
+            <!-- Appointments Table -->
+            <div class="table-card">
+                <div class="table-container">
+                    <table class="mamacare-table" id="appointmentsTable">
+                        <thead>
+                            <tr>
+                                <th>Patient Name</th>
+                                <th>Date & Time</th>
+                                <th>Service Type</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointmentsTableBody">
+                            <!-- Data loaded via JS -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Loading State -->
+                <div id="loadingState" class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-3 text-muted">Loading appointments...</p>
+                </div>
+                
+                <!-- Empty State -->
+                <div id="emptyState" class="text-center py-5" style="display: none;">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No appointments found.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Appointment Modal -->
+    <div class="modal fade" id="appointmentModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Appointment Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <!-- Dynamic content -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-success" id="completeBtn">Mark Completed</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let bootstrapModal;
+        let currentAppointments = [];
+
+        function showStatus(message, type = 'info') {
+            const banner = document.getElementById('statusBanner');
+            const bannerMessage = document.getElementById('bannerMessage');
+            banner.className = `status-banner ${type}`;
+            bannerMessage.textContent = message;
+            banner.style.display = 'flex';
+            setTimeout(() => banner.style.display = 'none', 5000);
+        }
+
+        async function loadAppointments() {
+            try {
+                if (!auth.isAuthenticated()) return auth.redirectByRole('doctor');
+
+                document.getElementById('loadingState').style.display = 'block';
+                document.getElementById('appointmentsTable').style.display = 'none';
+
+                const response = await fetch('/api/appointments/all', {
+                    headers: auth.getAuthHeaders()
+                });
+                const data = await response.json();
+
+                document.getElementById('loadingState').style.display = 'none';
+
+                if (data.success && data.appointments && data.appointments.length > 0) {
+                    currentAppointments = data.appointments;
+                    renderTable(currentAppointments);
+                    document.getElementById('appointmentsTable').style.display = 'table';
+                } else {
+                    document.getElementById('emptyState').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Load error:', error);
+                showStatus('Failed to load appointments', 'error');
+            }
+        }
+
+        function renderTable(appointments) {
+            const tbody = document.getElementById('appointmentsTableBody');
+            tbody.innerHTML = appointments.map(a => `
+                <tr>
+                    <td>
+                        <div class="fw-bold">${a.patient_name || 'N/A'}</div>
+                        <small class="text-muted">ID: ${a.patient_id || 'N/A'}</small>
+                    </td>
+                    <td>
+                        <div>${new Date(a.appointment_date).toLocaleDateString()}</div>
+                        <small class="text-muted">${a.appointment_time || ''}</small>
+                    </td>
+                    <td>${a.service_type || 'General'}</td>
+                    <td>
+                        <span class="status-badge ${a.status || 'pending'}">${a.status || 'pending'}</span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="viewDetails('${a.appointment_id}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function viewDetails(id) {
+            const appt = currentAppointments.find(a => a.appointment_id === id);
+            if (!appt) return;
+
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <div class="mb-3"><strong>Patient:</strong> ${appt.patient_name}</div>
+                <div class="mb-3"><strong>Date:</strong> ${new Date(appt.appointment_date).toLocaleDateString()} at ${appt.appointment_time}</div>
+                <div class="mb-3"><strong>Service:</strong> ${appt.service_type}</div>
+                <div class="mb-3"><strong>Phone:</strong> ${appt.phone_number || 'N/A'}</div>
+                <div class="mb-0"><strong>Status:</strong> <span class="status-badge ${appt.status || 'pending'}">${appt.status || 'pending'}</span></div>
+            `;
+
+            const completeBtn = document.getElementById('completeBtn');
+            if (appt.status === 'completed') {
+                completeBtn.style.display = 'none';
+            } else {
+                completeBtn.style.display = 'block';
+                completeBtn.onclick = () => markCompleted(id);
+            }
+
+            bootstrapModal = new bootstrap.Modal(document.getElementById('appointmentModal'));
+            bootstrapModal.show();
+        }
+
+        async function markCompleted(id) {
+            try {
+                // Corrected method to PUT as per backend route definition
+                const response = await fetch(`/api/appointments/${id}/complete`, {
+                    method: 'PUT',
+                    headers: auth.getAuthHeaders()
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showStatus('Appointment marked as completed', 'success');
+                    bootstrapModal.hide();
+                    loadAppointments();
+                } else {
+                    showStatus(data.message || 'Failed to update', 'error');
+                }
+            } catch (error) {
+                showStatus('Connection error', 'error');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = auth.getCurrentUser();
+            if (user && user.role === 'doctor') {
+                loadAppointments();
+            } else {
+                auth.redirectByRole();
+            }
+        });
+    </script>
+</body>
+</html>

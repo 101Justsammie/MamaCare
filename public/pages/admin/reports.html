@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Analytics - MamaCare</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- External Libraries -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    
+    <!-- MamaCare Unified CSS -->
+    <link href="../../css/main-consolidated.css?v=2.2" rel="stylesheet">
+    
+    <!-- Core API Service -->
+    <script src="../../js/api.js"></script>
+    <!-- Authentication Service -->
+    <script src="../../js/authService.js"></script>
+    
+    <style>
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: var(--space-2xl);
+            background: var(--background);
+            min-height: 100vh;
+        }
+        
+        .content-header {
+            margin-bottom: var(--space-2xl);
+        }
+        
+        .content-header h1 {
+            font-size: var(--text-3xl);
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: var(--space-sm);
+            font-family: 'DM Serif Display', Georgia, serif;
+        }
+
+        /* Filter Section */
+        .filter-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            margin-bottom: var(--space-xl);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-light);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: var(--space-xl);
+            margin-bottom: var(--space-2xl);
+        }
+
+        .stat-item {
+            background: white;
+            padding: var(--space-xl);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-light);
+            text-align: center;
+        }
+
+        .stat-item .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: block;
+        }
+
+        .stat-item .label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Report Table */
+        .report-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .report-table th {
+            background: var(--background);
+            padding: var(--space-lg);
+            text-align: left;
+            border-bottom: 2px solid var(--border-light);
+        }
+
+        .report-table td {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                margin-left: 0;
+                padding: var(--space-lg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Container -->
+        <div id="sidebarContainer" data-sidebar-type="admin"></div>
+        <script src="../assets/modern-sidebar.js"></script>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-header">
+                <h1>Reports & Analytics</h1>
+                <p class="text-muted">System-wide performance and operational insights</p>
+            </div>
+            
+            <div class="filter-card">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label">Report Type</label>
+                        <select id="reportType" class="form-select">
+                            <option value="summary">Hospital Summary</option>
+                            <option value="financial">Financial Report</option>
+                            <option value="admissions">Admissions Analysis</option>
+                            <option value="beds">Bed Utilization</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" id="startDate" class="form-control">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">End Date</label>
+                        <input type="date" id="endDate" class="form-control">
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-primary w-100" onclick="generateReport()">
+                            <i class="fas fa-chart-bar me-2"></i> Generate
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="reportContent">
+                <!-- Dynamic Stats -->
+                <div class="stats-grid" id="reportStats"></div>
+
+                <!-- Dynamic Table -->
+                <div class="report-card">
+                    <div class="table-container">
+                        <table class="report-table" id="reportTable">
+                            <thead id="reportTableHead"></thead>
+                            <tbody id="reportTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="loadingState" class="text-center py-5" style="display: none;">
+                <div class="spinner-border text-primary"></div>
+                <p class="mt-2">Generating your report...</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        async function generateReport() {
+            const type = document.getElementById('reportType').value;
+            const start = document.getElementById('startDate').value;
+            const end = document.getElementById('endDate').value;
+
+            try {
+                document.getElementById('loadingState').style.display = 'block';
+                document.getElementById('reportContent').style.display = 'none';
+
+                const response = await fetch(`/api/admin/reports/${type}?start_date=${start}&end_date=${end}`, {
+                    headers: auth.getAuthHeaders()
+                });
+                const data = await response.json();
+
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('reportContent').style.display = 'block';
+
+                if (data.success) {
+                    renderStats(type, data);
+                    renderTable(type, data);
+                }
+            } catch (error) {
+                console.error('Report error:', error);
+            }
+        }
+
+        function renderStats(type, data) {
+            const statsDiv = document.getElementById('reportStats');
+            let statsHTML = '';
+
+            if (type === 'summary') {
+                statsHTML = `
+                    <div class="stat-item"><span class="value">${data.total_patients || 0}</span><span class="label">Total Patients</span></div>
+                    <div class="stat-item"><span class="value">${data.total_admissions || 0}</span><span class="label">Total Admissions</span></div>
+                    <div class="stat-item"><span class="value">KES ${parseFloat(data.total_revenue || 0).toLocaleString()}</span><span class="label">Revenue</span></div>
+                `;
+            } else if (type === 'beds') {
+                statsHTML = `
+                    <div class="stat-item"><span class="value">${data.total_beds || 0}</span><span class="label">Total Beds</span></div>
+                    <div class="stat-item"><span class="value">${data.occupied_beds || 0}</span><span class="label">Occupied</span></div>
+                    <div class="stat-item"><span class="value">${data.utilization_rate || 0}%</span><span class="label">Utilization</span></div>
+                `;
+            }
+            statsDiv.innerHTML = statsHTML;
+        }
+
+        function renderTable(type, data) {
+            const head = document.getElementById('reportTableHead');
+            const body = document.getElementById('reportTableBody');
+
+            if (type === 'financial') {
+                head.innerHTML = `<tr><th>Date</th><th>Transactions</th><th>Revenue (KES)</th><th>Success Rate</th></tr>`;
+                body.innerHTML = (data.daily_breakdown || []).map(d => `
+                    <tr>
+                        <td>${new Date(d.date).toLocaleDateString()}</td>
+                        <td>${d.transactions}</td>
+                        <td class="fw-bold">KES ${parseFloat(d.revenue).toLocaleString()}</td>
+                        <td>${d.success_rate}%</td>
+                    </tr>
+                `).join('');
+            } else if (type === 'admissions') {
+                head.innerHTML = `<tr><th>Patient Name</th><th>Admitted</th><th>Ward</th><th>Status</th></tr>`;
+                body.innerHTML = (data.admissions || []).map(a => `
+                    <tr>
+                        <td>${a.patient_name}</td>
+                        <td>${new Date(a.admission_date).toLocaleDateString()}</td>
+                        <td>Ward ${a.ward_name || 'N/A'}</td>
+                        <td>${a.is_discharged ? 'Discharged' : 'Active'}</td>
+                    </tr>
+                `).join('');
+            } else if (type === 'beds') {
+                head.innerHTML = `<tr><th>Ward</th><th>Total Beds</th><th>Occupied</th><th>Available</th><th>Utilization</th></tr>`;
+                body.innerHTML = (data.ward_breakdown || []).map(w => `
+                    <tr>
+                        <td>Ward ${w._id}</td>
+                        <td>${w.total}</td>
+                        <td class="text-primary fw-bold">${w.occupied}</td>
+                        <td class="text-success">${w.available}</td>
+                        <td>${Math.round((w.occupied / w.total) * 100)}%</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            const monthAgo = new Date(new Date().setDate(new Date().getDate() - 30)).toISOString().split('T')[0];
+            document.getElementById('startDate').value = monthAgo;
+            document.getElementById('endDate').value = today;
+            
+            if (auth.isAuthenticated() && auth.getCurrentUser().role === 'admin') {
+                // Auto-generate summary on load
+                generateReport();
+            } else {
+                auth.redirectByRole();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "Body": {
+    "stkCallback": {
+      "MerchantRequestID": "test-123",
+      "CheckoutRequestID": "test-456",
+      "ResultCode": 0,
+      "ResultDesc": "The service request is processed successfully.",
+      "CallbackMetadata": {
+        "Item": [
+          {
+            "Name": "Amount",
+            "Value": 25
+          },
+          {
+            "Name": "PhoneNumber", 
+            "Value": "254711827006"
+          }
+        ]
+      }
+    }
+  }
+}

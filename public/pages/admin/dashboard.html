@@ -20,6 +20,9 @@
     
     <!-- Custom Page Styles -->
     <style>
+        /* ============================================================
+           DESIGN CONTROL - ADMIN DASHBOARD UI
+           ============================================================ */
         /* Admin Dashboard Enhancements */
         .dashboard-layout {
             display: grid;
@@ -134,11 +137,7 @@
         }
         
         /* Responsive */
-        @media (max-width: 1024px) {
-            .dashboard-layout {
-                grid-template-columns: 1fr;
-            }
-        }
+
     </style>
 </head>
 <body>
@@ -236,11 +235,7 @@
 
     <!-- JavaScript -->
     <script>
-        // Toggle Sidebar
-        function toggleSidebar() {
-            const sidebar = document.querySelector('.sidebar');
-            sidebar.classList.toggle('active');
-        }
+
         
         // Load Admin Dashboard
         async function loadAdminDashboard() {
@@ -359,12 +354,7 @@
             return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
         }
         
-        // Logout function
-        function logout() {
-            if (confirm('Are you sure you want to logout?')) {
-                auth.logout();
-            }
-        }
+
         
         // Load dashboard when page loads
         document.addEventListener('DOMContentLoaded', async function() {

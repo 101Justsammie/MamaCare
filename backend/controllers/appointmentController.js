@@ -158,14 +158,46 @@ const getAllAppointments = async (req, res) => {
                         bed_number: '$admission_info.bed_number',
                         created_at: 1
                     }
-                },
-                {
-                    $sort: { appointment_date: -1 }
                 }
             ])
             .toArray();
+
+        const walkins = await db.collection('walk_in_registrations')
+            .aggregate([
+                {
+                    $lookup: {
+                        from: 'users',
+                        localField: 'patient_id',
+                        foreignField: '_id',
+                        as: 'patient_info'
+                    }
+                },
+                {
+                    $unwind: '$patient_info'
+                },
+                {
+                    $project: {
+                        appointment_id: '$_id',
+                        patient_id: 1,
+                        patient_name: '$patient_info.full_name',
+                        patient_email: '$patient_info.email',
+                        phone_number: '$patient_info.phone',
+                        appointment_date: '$registration_date',
+                        appointment_time: { $literal: 'Walk-in' },
+                        service_type: '$urgency_level',
+                        appointment_type: { $literal: 'walk-in' },
+                        status: 1,
+                        payment_status: 1,
+                        created_at: 1
+                    }
+                }
+            ])
+            .toArray();
+
+        // Merge and sort by date descending
+        const allAppointments = [...appointments, ...walkins].sort((a, b) => new Date(b.appointment_date) - new Date(a.appointment_date));
         
-        res.json({ success: true, appointments });
+        res.json({ success: true, appointments: allAppointments });
     } catch (error) {
         console.error('Get all appointments error:', error);
         res.status(500).json({ success: false, message: 'Error loading appointments' });

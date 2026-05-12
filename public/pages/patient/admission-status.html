@@ -19,6 +19,9 @@
 
     <!-- Custom Page Styles -->
     <style>
+        /* ============================================================
+           DESIGN CONTROL - PATIENT ADMISSION STATUS UI
+           ============================================================ */
         /* Admission Status Page Specific Styles */
         .content-card {
             background: white;
@@ -393,27 +396,7 @@
                         </div>
                     </div>
 
-                    <div class="detail-section">
-                        <h3><i class="fas fa-user-md me-2"></i>Medical Staff Contact</h3>
-                        <div class="detail-grid">
-                            <div class="detail-item">
-                                <label>Attending Doctor:</label>
-                                <span>${adm.doctor_name || 'Dr. Available'}</span>
-                            </div>
-                            <div class="detail-item">
-                                <label>Doctor Contact:</label>
-                                <span>${adm.doctor_phone || 'Ext: 1234'}</span>
-                            </div>
-                            <div class="detail-item">
-                                <label>Assigned Nurse:</label>
-                                <span>${adm.nurse_name || 'Nurse Assigned'}</span>
-                            </div>
-                            <div class="detail-item">
-                                <label>Nurse Contact:</label>
-                                <span>${adm.nurse_phone || 'Ext: 5678'}</span>
-                            </div>
-                        </div>
-                    </div>
+
 
                     <div class="detail-section">
                         <h3><i class="fas fa-clock me-2"></i>Admission Timeline</h3>

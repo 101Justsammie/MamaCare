@@ -15,7 +15,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     
     <!-- MamaCare Unified CSS -->
-    <link href="../../css/main-consolidated.css?v=2.2" rel="stylesheet">
+    <link href="../../css/main-consolidated.css?v=2.3" rel="stylesheet">
     
     <!-- Core API Service -->
     <script src="../../js/api.js"></script>
@@ -23,31 +23,7 @@
     <script src="../../js/authService.js"></script>
     
     <style>
-        /* Main Content Area */
-        .main-content {
-            flex: 1;
-            margin-left: 280px;
-            padding: var(--space-2xl);
-            background: var(--background);
-            min-height: 100vh;
-        }
-        
-        .content-header {
-            margin-bottom: var(--space-2xl);
-        }
-        
-        .content-header h1 {
-            font-size: var(--text-3xl);
-            font-weight: 700;
-            color: var(--text-dark);
-            margin-bottom: var(--space-sm);
-            font-family: 'DM Serif Display', Georgia, serif;
-        }
-        
-        .content-header p {
-            color: var(--text-muted);
-            font-size: var(--text-lg);
-        }
+
 
         /* Table Card */
         .table-card {
@@ -291,7 +267,9 @@
                 completeBtn.onclick = () => markCompleted(id);
             }
 
-            bootstrapModal = new bootstrap.Modal(document.getElementById('appointmentModal'));
+            if (!bootstrapModal) {
+                bootstrapModal = new bootstrap.Modal(document.getElementById('appointmentModal'));
+            }
             bootstrapModal.show();
         }
 

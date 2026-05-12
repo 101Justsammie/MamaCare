@@ -15,7 +15,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     
     <!-- MamaCare Unified CSS -->
-    <link href="../../css/main-consolidated.css?v=2.2" rel="stylesheet">
+    <link href="../../css/main-consolidated.css?v=2.3" rel="stylesheet">
     
     <!-- Core API Service -->
     <script src="../../js/api.js"></script>
@@ -23,31 +23,7 @@
     <script src="../../js/authService.js"></script>
     
     <style>
-        /* Main Content Area */
-        .main-content {
-            flex: 1;
-            margin-left: 280px;
-            padding: var(--space-2xl);
-            background: var(--background);
-            min-height: 100vh;
-        }
-        
-        .content-header {
-            margin-bottom: var(--space-2xl);
-        }
-        
-        .content-header h1 {
-            font-size: var(--text-3xl);
-            font-weight: 700;
-            color: var(--text-dark);
-            margin-bottom: var(--space-sm);
-            font-family: 'DM Serif Display', Georgia, serif;
-        }
-        
-        .content-header p {
-            color: var(--text-muted);
-            font-size: var(--text-lg);
-        }
+
 
         /* Table Card */
         .table-card {
@@ -285,18 +261,8 @@
                     </div>
 
                     <div class="col-12">
-                        <label class="form-label">Medications *</label>
-                        <textarea id="medications" class="form-control" rows="2" required placeholder="Prescribed discharge medications..."></textarea>
-                    </div>
-
-                    <div class="col-12">
-                        <label class="form-label">Follow-up Instructions *</label>
-                        <textarea id="followUpInstructions" class="form-control" rows="2" required placeholder="Appointments, care instructions..."></textarea>
-                    </div>
-
-                    <div class="col-12">
-                        <label class="form-label">Overall Discharge Notes *</label>
-                        <textarea id="dischargeNotes" class="form-control" rows="3" required placeholder="Summary of clinical progress..."></textarea>
+                        <label class="form-label">Comprehensive Discharge Summary *</label>
+                        <textarea id="dischargeSummary" class="form-control" rows="5" required placeholder="Include clinical progress summary, prescribed medications, and follow-up instructions here..."></textarea>
                     </div>
 
                     <div class="col-12 mt-4 pt-3 border-top d-flex gap-3">
@@ -426,9 +392,9 @@
                 delivery_type: document.getElementById('deliveryType').value,
                 baby_condition: document.getElementById('babyCondition').value,
                 mother_condition: document.getElementById('motherCondition').value,
-                medications: document.getElementById('medications').value,
-                follow_up_instructions: document.getElementById('followUpInstructions').value,
-                discharge_notes: document.getElementById('dischargeNotes').value,
+                medications: 'Included in Discharge Summary',
+                follow_up_instructions: 'Included in Discharge Summary',
+                discharge_notes: document.getElementById('dischargeSummary').value,
                 ward_number: patient.ward_number,
                 bed_number: patient.bed_number
             };

@@ -135,32 +135,7 @@
                 <p class="text-muted">System-wide performance and operational insights</p>
             </div>
             
-            <div class="filter-card">
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-4">
-                        <label class="form-label">Report Type</label>
-                        <select id="reportType" class="form-select">
-                            <option value="summary">Hospital Summary</option>
-                            <option value="financial">Financial Report</option>
-                            <option value="admissions">Admissions Analysis</option>
-                            <option value="beds">Bed Utilization</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label">Start Date</label>
-                        <input type="date" id="startDate" class="form-control">
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label">End Date</label>
-                        <input type="date" id="endDate" class="form-control">
-                    </div>
-                    <div class="col-md-2">
-                        <button class="btn btn-primary w-100" onclick="generateReport()">
-                            <i class="fas fa-chart-bar me-2"></i> Generate
-                        </button>
-                    </div>
-                </div>
-            </div>
+
 
             <div id="reportContent">
                 <!-- Dynamic Stats -->
@@ -186,9 +161,10 @@
 
     <script>
         async function generateReport() {
-            const type = document.getElementById('reportType').value;
-            const start = document.getElementById('startDate').value;
-            const end = document.getElementById('endDate').value;
+            // Defaults since filters were removed
+            const type = 'summary';
+            const end = new Date().toISOString().split('T')[0];
+            const start = new Date(new Date().setDate(new Date().getDate() - 30)).toISOString().split('T')[0];
 
             try {
                 document.getElementById('loadingState').style.display = 'block';
@@ -270,11 +246,6 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            const today = new Date().toISOString().split('T')[0];
-            const monthAgo = new Date(new Date().setDate(new Date().getDate() - 30)).toISOString().split('T')[0];
-            document.getElementById('startDate').value = monthAgo;
-            document.getElementById('endDate').value = today;
-            
             if (auth.isAuthenticated() && auth.getCurrentUser().role === 'admin') {
                 // Auto-generate summary on load
                 generateReport();

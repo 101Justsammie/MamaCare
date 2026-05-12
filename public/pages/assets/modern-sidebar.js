@@ -1,6 +1,31 @@
-// ===================================
-// MAMACARE MODERN SIDEBAR JAVASCRIPT
-// ===================================
+// Expose ModernSidebar globally immediately to prevent errors during component load
+window.ModernSidebar = {
+    toggle: function() {
+        if (window.innerWidth > 1024) return;
+        
+        const sidebar = document.querySelector('.modern-sidebar');
+        const overlay = document.querySelector('.mobile-overlay');
+        if (sidebar) {
+            const isOpen = sidebar.classList.toggle('open');
+            if (overlay) {
+                if (isOpen) {
+                    overlay.classList.add('show');
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    overlay.classList.remove('show');
+                    document.body.style.overflow = '';
+                }
+            }
+        }
+    },
+    close: function() {
+        const sidebar = document.querySelector('.modern-sidebar');
+        const overlay = document.querySelector('.mobile-overlay');
+        if (sidebar) sidebar.classList.remove('open');
+        if (overlay) overlay.classList.remove('show');
+        document.body.style.overflow = '';
+    }
+};
 
 // Initialize sidebar functionality
 document.addEventListener('DOMContentLoaded', async function () {
@@ -9,12 +34,14 @@ document.addEventListener('DOMContentLoaded', async function () {
     if (sidebarContainer) {
         const type = sidebarContainer.getAttribute('data-sidebar-type') || 'admin';
         await loadSidebarComponent(type);
+    } else {
+        // If sidebar is already in DOM, just initialize
+        initializeSidebar();
+        setActiveNavigation();
+        setupMobileToggle();
+        setupKeyboardShortcuts();
+        setupLogoutButton();
     }
-
-    initializeSidebar();
-    setActiveNavigation();
-    setupMobileToggle();
-    setupKeyboardShortcuts();
 });
 
 // Load sidebar component HTML
@@ -30,16 +57,19 @@ async function loadSidebarComponent(type) {
 
         const html = await response.text();
         sidebarContainer.innerHTML = html;
+        console.log(`[Sidebar] Component ${type} loaded successfully`);
 
         // After loading, re-initialize sidebar behavior to bind events
         initializeSidebar();
         setActiveNavigation();
         setupMobileToggle();
+        setupKeyboardShortcuts();
+        setupLogoutButton();
 
         // Dispatch event that sidebar is loaded
         document.dispatchEvent(new CustomEvent('sidebarLoaded', { detail: { type } }));
     } catch (error) {
-        console.error('Sidebar loading error:', error);
+        console.error('[Sidebar] Loading error:', error);
     }
 }
 
@@ -50,10 +80,15 @@ function initializeSidebar() {
 
     if (!sidebar) return;
 
-    // Set initial state
+    // Set initial state based on viewport
     if (window.innerWidth <= 1024) {
         sidebar.classList.remove('open');
         if (overlay) overlay.classList.remove('show');
+    } else {
+        // Force closed on desktop to prevent any persistent mobile states
+        sidebar.classList.remove('open');
+        if (overlay) overlay.classList.remove('show');
+        document.body.style.overflow = '';
     }
 
     // Handle window resize
@@ -61,6 +96,7 @@ function initializeSidebar() {
         if (window.innerWidth > 1024) {
             sidebar.classList.remove('open');
             if (overlay) overlay.classList.remove('show');
+            document.body.style.overflow = '';
         }
     });
 }
@@ -86,61 +122,29 @@ function setActiveNavigation() {
 // Setup mobile toggle functionality
 function setupMobileToggle() {
     const toggleBtn = document.querySelector('.mobile-menu-toggle');
-    const sidebar = document.querySelector('.modern-sidebar');
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            ModernSidebar.toggle();
+        });
+    }
+
     const overlay = document.querySelector('.mobile-overlay');
-
-    if (!toggleBtn || !sidebar) return;
-
-    // Remove existing listeners to prevent duplicates
-    const newToggleBtn = toggleBtn.cloneNode(true);
-    toggleBtn.parentNode.replaceChild(newToggleBtn, toggleBtn);
-
-    newToggleBtn.addEventListener('click', function () {
-        toggleSidebar();
-    });
-
     if (overlay) {
-        const newOverlay = overlay.cloneNode(true);
-        overlay.parentNode.replaceChild(newOverlay, overlay);
-        newOverlay.addEventListener('click', function () {
-            closeSidebar();
+        overlay.addEventListener('click', function () {
+            ModernSidebar.close();
         });
     }
 }
 
-// Toggle sidebar open/close
+// Toggle sidebar open/close (deprecated - use ModernSidebar.toggle)
 function toggleSidebar() {
-    const sidebar = document.querySelector('.modern-sidebar');
-    const overlay = document.querySelector('.mobile-overlay');
-
-    if (!sidebar) return;
-
-    sidebar.classList.toggle('open');
-
-    if (overlay) {
-        if (sidebar.classList.contains('open')) {
-            overlay.classList.add('show');
-            document.body.style.overflow = 'hidden';
-        } else {
-            overlay.classList.remove('show');
-            document.body.style.overflow = '';
-        }
-    }
+    ModernSidebar.toggle();
 }
 
-// Close sidebar
+// Close sidebar (deprecated - use ModernSidebar.close)
 function closeSidebar() {
-    const sidebar = document.querySelector('.modern-sidebar');
-    const overlay = document.querySelector('.mobile-overlay');
-
-    if (!sidebar) return;
-
-    sidebar.classList.remove('open');
-
-    if (overlay) {
-        overlay.classList.remove('show');
-        document.body.style.overflow = '';
-    }
+    ModernSidebar.close();
 }
 
 // Setup keyboard shortcuts
@@ -207,10 +211,39 @@ function setupScrollAnimations() {
 // Initialize scroll animations
 setTimeout(setupScrollAnimations, 100);
 
+// Setup logout button functionality
+function setupLogoutButton() {
+    const logoutBtn = document.querySelector('.logout-button');
+    if (!logoutBtn) return;
+
+    // Remove inline onclick and add event listener
+    logoutBtn.removeAttribute('onclick');
+    logoutBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        handleLogout();
+    });
+}
+
+// Global logout handler
+function handleLogout() {
+    console.log('[Sidebar] Logout initiated');
+    if (confirm('Are you sure you want to logout?')) {
+        if (window.auth && typeof window.auth.logout === 'function') {
+            window.auth.logout();
+        } else {
+            localStorage.removeItem('mamacare_user');
+            sessionStorage.removeItem('mamacare_user');
+            window.location.href = '/home.html';
+        }
+    }
+}
+
+
 // Export functions for global access
 window.ModernSidebar = {
     toggle: toggleSidebar,
     close: closeSidebar,
+    logout: handleLogout,
     open: function () {
         const sidebar = document.querySelector('.modern-sidebar');
         if (sidebar && !sidebar.classList.contains('open')) {
@@ -218,3 +251,6 @@ window.ModernSidebar = {
         }
     }
 };
+
+// Make logout available globally for any legacy inline onclicks
+window.logout = handleLogout;
